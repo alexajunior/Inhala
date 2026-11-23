@@ -28,4 +28,4 @@ APIs: OpenWeather & AQI APIs.
 
 Copyright
 
-© 2026 Alex Junior. All rights reserved. This work is the original creation of Alex JunioR.
+© 2026 Alex Junior. All rights reserved. This work is the original creation of Alex.
