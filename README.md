@@ -25,7 +25,3 @@ Flutter,HTML,Dart,C++ ,CMake, Javascript,etc.
 Database: Firebase
 
 APIs: OpenWeather & AQI APIs.
-
-Copyright
-
-© 2026 Alex Junior. All rights reserved. This work is the original creation of Alex.
