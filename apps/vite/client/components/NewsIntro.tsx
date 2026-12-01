@@ -151,12 +151,13 @@ export function NewsIntro({ onDone }: Props) {
             <iframe
               ref={frameRef}
               onLoad={onFrameLoad}
-              src={`https://www.youtube.com/embed/${VIDEO_ID}?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&controls=1&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`}
+              src={`https://www.youtube.com/embed/${VIDEO_ID}?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&cc_load_policy=0&showinfo=0&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`}
               title={meta.title}
               allow="autoplay; encrypted-media; picture-in-picture"
-              allowFullScreen
-              className="absolute inset-0 size-full" data-oid="eee8c9603f"
+              tabIndex={-1}
+              className="pointer-events-none absolute left-1/2 top-1/2 h-[128%] w-[128%] -translate-x-1/2 -translate-y-1/2" data-oid="eee8c9603f"
             />
+            <button type="button" aria-label="Turn sound on" onClick={() => { send("unMute"); send("playVideo"); setMuted(false) }} className="absolute inset-0 cursor-default bg-transparent" data-oid="c5bba019db" />
           </div>
 
           {muted && (
@@ -170,13 +171,13 @@ export function NewsIntro({ onDone }: Props) {
             <span className="flex items-center bg-[#B80000] px-2.5 font-mono text-[10px] font-bold tracking-[0.12em]" data-oid="5d33bbd778">NOW SPEAKING</span>
             <div className="min-w-0 flex-1 bg-white px-3 py-2 text-foreground" data-oid="266a1eadd2">
               <h1 className="line-clamp-2 font-display text-[15px] font-extrabold leading-tight" data-oid="1667c6119d">{meta.title}</h1>
-              <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground" data-oid="24984f16ae" data-oid-text-editable="false" data-oid-text-source="element:span|expression:ab61749aca1d|text">
+              <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground" data-oid="24984f16ae" data-oid-text-editable="false" data-oid-text-source="element:span|expression:ab61749aca1d">
                 <span className="flex h-3 items-end gap-[2px]" data-oid="805754864f">
                   <span className="live-dot h-3 w-[3px] rounded-full bg-[#B80000]" data-oid="0995e873c4" />
                   <span className="live-dot h-2 w-[3px] rounded-full bg-[#B80000]" style={{ animationDelay: "0.3s" }} data-oid="1383830a75" />
                   <span className="live-dot h-3 w-[3px] rounded-full bg-[#B80000]" style={{ animationDelay: "0.6s" }} data-oid="143eb79ac4" />
                 </span>
-                {meta.author} on YouTube
+                {meta.author}
               </p>
             </div>
           </div>
