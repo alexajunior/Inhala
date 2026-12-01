@@ -89,7 +89,6 @@ export function NewsIntro({ onDone }: Props) {
     send("unMute") // browsers allow this only when the user has already interacted
   }
 
-  const skip = () => { stopTimer(); setPhase("brand") }
 
   if (phase === "brand") {
     return (
@@ -145,10 +144,9 @@ export function NewsIntro({ onDone }: Props) {
             </span>
             <span className="font-mono text-[11px] font-bold tracking-[0.15em] text-white/80" data-oid="0dc43cea76">{meta.author.toUpperCase()}</span>
           </div>
-          <button type="button" onClick={skip} className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold backdrop-blur" data-oid="5c341839e4">Skip</button>
         </div>
 
-        <div className="my-auto" data-oid="4d36b29ec3" data-oid-text-editable="false" data-oid-text-source="element:div|expression:faf1ffe3cc2b|element:div">
+        <div className="my-auto" data-oid="4d36b29ec3" data-oid-text-editable="false" data-oid-text-source="element:div|expression:377bb009c1cd|element:div">
           <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/15" data-oid="938626f366">
             <iframe
               ref={frameRef}
@@ -186,7 +184,7 @@ export function NewsIntro({ onDone }: Props) {
 
         <div data-oid="432d55ab09">
           <div className="flex justify-between font-mono text-[11px] text-white/60" data-oid="f69a42da76">
-            <span className="flex items-center gap-1.5" data-oid="a2008ab1de" data-oid-text-editable="false" data-oid-text-source="expression:f252287ab8b6|expression:7e178beedf20">
+            <span className="flex items-center gap-1.5" data-oid="a2008ab1de" data-oid-text-editable="false" data-oid-text-source="expression:fefa1b1cd0b1|expression:7e178beedf20">
               {muted ? <VolumeX className="size-3.5" data-oid="c0c2f1b610" /> : <Volume2 className="size-3.5" data-oid="eb3d4d789e" />}
               {!started ? "Starting video…" : muted ? "Playing muted" : "Playing with sound"}
             </span>

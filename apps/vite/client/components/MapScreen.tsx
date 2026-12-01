@@ -277,7 +277,7 @@ export function MapScreen({ data, onOpenLocation }: Props) {
         onPointerUp={onUp}
         onPointerCancel={onUp}
         onWheel={onWheel}
-        className="relative h-[calc(100vh-110px)] min-h-[560px] w-full cursor-grab touch-none select-none overflow-hidden bg-[#F2EFE9] active:cursor-grabbing" data-oid="3d5621eda4" data-oid-text-editable="false" data-oid-text-source="expression:023e566196e8|element:canvas|element:canvas|expression:98cbea4809be|expression:a979931a3112|element:div|element:div|element:div|element:p|element:div"
+        className="relative h-[calc(100vh-110px)] min-h-[560px] w-full cursor-grab touch-none select-none overflow-hidden bg-[#F2EFE9] active:cursor-grabbing" data-oid="3d5621eda4" data-oid-text-editable="false" data-oid-text-source="expression:e9b33a9fe72d|element:canvas|element:canvas|expression:1c3b20b35a93|expression:08e878f19959|element:div|element:div|element:div|element:p|element:div"
       >
         {tiles.map((t, index) => (
           <img
@@ -357,7 +357,7 @@ export function MapScreen({ data, onOpenLocation }: Props) {
 
         <p className="pointer-events-none absolute bottom-[150px] left-2 rounded bg-white/75 px-1 text-[9px] text-[#5F6368]" data-oid="bf3bcbe21c">© OpenStreetMap contributors · Open-Meteo</p>
 
-        <div className="absolute inset-x-0 bottom-0 rounded-t-[24px] bg-white px-4 pb-4 pt-2 shadow-[0_-2px_10px_rgba(0,0,0,0.15)]" data-oid="47bfb60e2f" data-oid-text-editable="false" data-oid-text-source="element:span|expression:682b1d6d7c72">
+        <div className="absolute inset-x-0 bottom-0 rounded-t-[24px] bg-white px-4 pb-4 pt-2 shadow-[0_-2px_10px_rgba(0,0,0,0.15)]" data-oid="47bfb60e2f" data-oid-text-editable="false" data-oid-text-source="element:span|expression:69e4989c2e7a">
           <span className="mx-auto block h-1 w-9 rounded-full bg-[#DADCE0]" data-oid="064a26501e" />
           {active ? (
             <div className="mt-3 flex items-center gap-3" data-oid="50902aca96">
@@ -373,7 +373,7 @@ export function MapScreen({ data, onOpenLocation }: Props) {
             <div className="mt-3" data-oid="4750c75bd5">
               <div className="flex items-center justify-between" data-oid="d6376c7261">
                 <h2 className="text-base font-semibold text-[#202124]" data-oid="0de3897e6b">{data.name}</h2>
-                <span className="flex items-center gap-1.5 text-[12px] text-[#5F6368]" data-oid="d9705a926d" data-oid-text-editable="false" data-oid-text-source="expression:ec26d604e63e|expression:957b98f30855">
+                <span className="flex items-center gap-1.5 text-[12px] text-[#5F6368]" data-oid="d9705a926d" data-oid-text-editable="false" data-oid-text-source="expression:3f034f4216ef|expression:957b98f30855">
                   {loading ? <Loader2 className="size-3 animate-spin" data-oid="62e7b1c728" /> : <span className="live-dot size-1.5 rounded-full bg-[#E0453F]" data-oid="44b822e88a" />}
                   {loading ? "Updating…" : `${grid.length} live points · ${lo}–${hi}`}
                 </span>
