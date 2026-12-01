@@ -38,14 +38,12 @@ export function LocationGate({ state, accuracy, onEnable, onSearch }: Props) {
   }
 
   const title =
-    state === "denied" ? "Location access is blocked"
-      : state === "off" ? "Your device location is off"
+    state === "denied" || state === "off" ? "Find your air"
         : state === "unsupported" ? "Location isn't supported here"
           : state === "search" ? "Showing a searched place"
             : "Showing your approximate area"
   const body =
-    state === "denied" ? "Location access is blocked on this device. Search your town or area to get its live readings."
-      : state === "off" ? "Your device location is switched off. Search your town or area to get its live readings."
+    state === "denied" || state === "off" ? "Search your town or area to get its live air readings."
         : state === "unsupported" ? "This browser can't share your position. Search for your area instead."
           : state === "search" ? "Readings are for the place you searched. Search again anytime."
             : "We estimated your area from your network. Search your exact location for precise readings."
