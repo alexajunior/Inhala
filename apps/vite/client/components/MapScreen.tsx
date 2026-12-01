@@ -46,6 +46,8 @@ export function MapScreen({ data, onOpenLocation }: Props) {
   const [loading, setLoading] = useState(true)
   const [selected, setSelected] = useState<number | null>(null)
   const [creditOpen, setCreditOpen] = useState(false)
+  const [myPos, setMyPos] = useState<{ lat: number; lon: number; accuracy: number } | null>(null)
+  const [locating, setLocating] = useState(false)
   const zRef = useRef(z)
   const centerRef = useRef(center)
   zRef.current = z
@@ -212,7 +214,31 @@ export function MapScreen({ data, onOpenLocation }: Props) {
     setCenter(nc)
     setZ(nz)
   }
-  const recenter = () => setCenter(toTile(data.lat, data.lon, z))
+  const recenter = () => {
+    const target = myPos ?? { lat: data.lat, lon: data.lon }
+    const nz = Math.max(zRef.current, 14)
+    const nc = toTile(target.lat, target.lon, nz)
+    zRef.current = nz
+    centerRef.current = nc
+    setSelected(null)
+    setZ(nz)
+    setCenter(nc)
+    if (!("geolocation" in navigator)) return
+    setLocating(true)
+    // Like Google Maps: ask the device for a fresh fix, then glide to it.
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        const pos = { lat: p.coords.latitude, lon: p.coords.longitude, accuracy: p.coords.accuracy }
+        setMyPos(pos)
+        const c2 = toTile(pos.lat, pos.lon, zRef.current)
+        centerRef.current = c2
+        setCenter(c2)
+        setLocating(false)
+      },
+      () => setLocating(false),
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 },
+    )
+  }
 
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
@@ -269,10 +295,11 @@ export function MapScreen({ data, onOpenLocation }: Props) {
   const y1 = Math.min(n - 1, Math.floor(center.y + size.h / 2 / TILE))
   for (let tx = x0; tx <= x1; tx++) for (let ty = y0; ty <= y1; ty++) tiles.push({ x: tx, y: ty, key: `${z}-${tx}-${ty}` })
 
-  const me = toPx(data.lat, data.lon)
+  const me = toPx(myPos?.lat ?? data.lat, myPos?.lon ?? data.lon)
+  const myAccuracy = myPos?.accuracy ?? data.accuracy
   const meCat = getCategory(data.aqi)
   const metersPerPx = (156543.03 * Math.cos((data.lat * Math.PI) / 180)) / n
-  const accuracyPx = data.accuracy ? Math.min(160, Math.max(14, data.accuracy / metersPerPx)) : 0
+  const accuracyPx = myAccuracy ? Math.min(160, Math.max(14, myAccuracy / metersPerPx)) : 0
   const active = selected != null ? gridPx[selected] : null
   const values = grid.map((g) => g.aqi)
   const lo = values.length ? Math.min(...values) : 0
@@ -361,7 +388,7 @@ export function MapScreen({ data, onOpenLocation }: Props) {
             <span className="mx-2 h-px bg-[#E8EAED]" data-oid="38474ee1a9" />
             <button type="button" onClick={() => zoomBy(-1)} aria-label="Zoom out" className="flex size-10 items-center justify-center text-[#5F6368] active:bg-[#F1F3F4]" data-oid="c85f39643c"><Minus className="size-5" data-oid="005bfd60ea" /></button>
           </div>
-          <button type="button" onClick={recenter} aria-label="Show my location" className="flex size-12 items-center justify-center rounded-full bg-white text-[#1A73E8] shadow-[0_2px_6px_rgba(0,0,0,0.3)] active:bg-[#F1F3F4]" data-oid="e3d3cb402a">
+          <button type="button" onClick={recenter} data-locating={locating} aria-label="Show my location" className="data-[locating=true]:animate-pulse flex size-12 items-center justify-center rounded-full bg-white text-[#1A73E8] shadow-[0_2px_6px_rgba(0,0,0,0.3)] active:bg-[#F1F3F4]" data-oid="e3d3cb402a">
             <LocateFixed className="size-5" data-oid="c48ea90827" />
           </button>
         </div>

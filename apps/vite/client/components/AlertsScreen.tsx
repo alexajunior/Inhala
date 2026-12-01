@@ -1,12 +1,13 @@
 import { AlertTriangle, Bluetooth, Cpu, Fan, Plus, Watch } from "lucide-react"
 import { AddDeviceSheet, DEVICE_ICON, DEVICE_STATUS, type AddedDevice } from "./AddDeviceSheet"
 import { useState } from "react"
-import { getCategory, hourLabels, PROFILE_OPTIONS, type City } from "../lib/aqi"
+import { getCategory, hourLabels, PROFILE_OPTIONS } from "../lib/aqi"
+import type { LiveAir } from "../lib/live"
 
 export type ActiveAlert = { id: string; title: string; detail: string; aqi: number }
 
 type Props = {
-  city: City
+  city: LiveAir
   alerts: ActiveAlert[]
   profile: string[]
   onToggleProfile: (p: string) => void
@@ -14,16 +15,39 @@ type Props = {
   onThreshold: (v: number) => void
 }
 
-export function buildAlerts(city: City, threshold: number): ActiveAlert[] {
+/** Live alerts built from the current reading, forecast and surroundings of the user's location. */
+export function buildAlerts(city: LiveAir, threshold: number): ActiveAlert[] {
   const hours = hourLabels(city.hourly.length)
   const out: ActiveAlert[] = []
+  const now = city.aqi
+  const pm = city.pollutants.pm25
+
+  if (now >= threshold) {
+    out.push({ id: "now", title: "Above your limit right now", detail: `AQI ${now} in ${city.name} · main pollutant ${city.main}.`, aqi: now })
+  }
+  const next3 = city.hourly.slice(1, 4)
+  const max3 = next3.length ? Math.max(...next3) : now
+  if (max3 - now >= 10) {
+    const i = city.hourly.indexOf(max3)
+    out.push({ id: "rise", title: `Getting worse by ${hours[i]}`, detail: `AQI rising from ${now} to ${max3} — do outdoor plans now.`, aqi: max3 })
+  }
   const peakIdx = city.hourly.reduce((b, v, i) => (v > city.hourly[b] ? i : b), 0)
-  if (city.hourly[peakIdx] >= threshold) {
-    out.push({ id: "peak", title: `Spike expected at ${hours[peakIdx]}`, detail: `AQI forecast to reach ${city.hourly[peakIdx]} in ${city.name}.`, aqi: city.hourly[peakIdx] })
+  if (peakIdx > 3 && city.hourly[peakIdx] >= threshold) {
+    out.push({ id: "peak", title: `Spike expected at ${hours[peakIdx]}`, detail: `AQI forecast to reach ${city.hourly[peakIdx]} around ${city.name}.`, aqi: city.hourly[peakIdx] })
+  }
+  if (pm > 15) {
+    out.push({ id: "pm", title: `PM2.5 is ${(pm / 15).toFixed(1)}× the WHO limit`, detail: `${pm} µg/m³ where you are. A fitted N95 helps outdoors.`, aqi: Math.max(now, 101) })
   }
   city.zones.filter((z) => z.aqi >= threshold).slice(0, 2).forEach((z) => {
-    out.push({ id: z.name, title: `${z.name} above your limit`, detail: `${z.aqi} AQI · ${z.note}`, aqi: z.aqi })
+    out.push({ id: `zone-${z.name}`, title: `${z.name} above your limit`, detail: `${z.aqi} AQI · ${z.note}`, aqi: z.aqi })
   })
+  if (city.uv >= 8) {
+    out.push({ id: "uv", title: `Very high UV (${city.uv})`, detail: "Shade and sunscreen if you head out at midday.", aqi: 120 })
+  }
+  if (out.length === 0) {
+    const best = city.hourly.reduce((b, v, i) => (v < city.hourly[b] ? i : b), 0)
+    out.push({ id: "good", title: `Clean air around ${city.name}`, detail: `AQI ${now} now · cleanest at ${hours[best]} (${city.hourly[best]}).`, aqi: Math.min(now, 40) })
+  }
   return out
 }
 
@@ -55,7 +79,7 @@ export function AlertsScreen({ city, alerts, profile, onToggleProfile, threshold
   return (
     <div className="flex flex-col gap-5 px-5" data-oid="b33b888813" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
       <header data-oid="a503a562b7">
-        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground" data-oid="fbce431e15" data-oid-text-editable="false" data-oid-text-source="text|expression:19a915dc9eac">Custom alerts · {city.name}</p>
+        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground" data-oid="fbce431e15" data-oid-text-editable="false" data-oid-text-source="text|expression:19a915dc9eac">Live alerts · {city.name}</p>
         <h1 className="font-display text-4xl font-extrabold tracking-tight" data-oid="5d9416749c">Alerts</h1>
       </header>
 
@@ -145,7 +169,7 @@ export function AlertsScreen({ city, alerts, profile, onToggleProfile, threshold
             <span className="flex size-11 items-center justify-center rounded-xl bg-secondary text-primary" data-oid="6e34167040"><Cpu className="size-5" data-oid="438c4fe857" /></span>
             <div className="flex-1" data-oid="005216fe5e">
               <h3 className="text-sm font-semibold" data-oid="78434dbadf">AeroSense Home Sensor</h3>
-              <p className="font-mono text-[11px] text-muted-foreground" data-oid="55c500da76">{sensor ? "Indoor AQI 22 · Living room" : "Disconnected"}</p>
+              <p className="font-mono text-[11px] text-muted-foreground" data-oid="55c500da76">{sensor ? `Indoor AQI ${Math.max(5, Math.round(city.aqi * 0.4))} · Living room` : "Disconnected"}</p>
             </div>
             <Switch on={sensor} onChange={() => setSensor(!sensor)} label="Home sensor" />
           </div>
@@ -153,7 +177,7 @@ export function AlertsScreen({ city, alerts, profile, onToggleProfile, threshold
             <span className="flex size-11 items-center justify-center rounded-xl bg-secondary text-primary" data-oid="5ce6506028"><Fan className="size-5" data-oid="d27d0847d5" /></span>
             <div className="flex-1" data-oid="f8e16720b7">
               <h3 className="text-sm font-semibold" data-oid="f8f5d1ce5e">Bedroom Purifier</h3>
-              <p className="font-mono text-[11px] text-muted-foreground" data-oid="af5af1f90f">{purifier ? "Auto mode · HEPA 82%" : "Off"}</p>
+              <p className="font-mono text-[11px] text-muted-foreground" data-oid="af5af1f90f">{purifier ? (city.aqi > 100 ? "Boost mode · outdoor air is poor" : "Auto mode · HEPA 82%") : "Off"}</p>
             </div>
             <Switch on={purifier} onChange={() => setPurifier(!purifier)} label="Bedroom purifier" />
           </div>
