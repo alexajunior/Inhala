@@ -83,8 +83,10 @@ function Dashboard({ data, profile, updatedLabel, refreshing, onRefresh }: { dat
         </div>
         <div className="relative mx-auto mt-2 max-w-[280px]" data-oid="07d19605cd">
           <AqiGauge aqi={data.aqi} color={cat.color} />
-          <div className="absolute inset-x-0 bottom-0 flex flex-col items-center" data-oid="829f4dd2a6">
-            <span className="font-display text-[84px] font-extrabold leading-[0.9] tracking-tight" style={{ color: cat.color }} data-oid="8c7395e6cb" data-oid-style-dynamic="color">{data.aqi}</span>
+          <div className="absolute inset-0 flex flex-col items-center justify-center" data-oid="829f4dd2a6">
+            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground" data-oid="8c7395e6cb">Exposure</span>
+            <span className="font-display text-[76px] font-extrabold leading-[0.95] tracking-tight" style={{ color: cat.color }} data-oid="292a5fb2a5" data-oid-style-dynamic="color">{data.aqi}</span>
+            <span className="font-mono text-[11px] font-bold text-muted-foreground" data-oid="432e258fc0">US AQI</span>
           </div>
         </div>
         <div className="relative mt-3 flex flex-col items-center text-center" data-oid="fd7b50398a">
@@ -127,13 +129,19 @@ function Dashboard({ data, profile, updatedLabel, refreshing, onRefresh }: { dat
             const ratio = v / p.limit
             const color = ratio <= 1 ? "#2FA36B" : ratio <= 2 ? "#D9A21B" : ratio <= 4 ? "#EC7A33" : "#E0453F"
             return (
-              <div key={p.key} data-index={index} className="rounded-2xl bg-card p-3 ring-1 ring-border" data-oid="7ac49a133f" data-oid-shared="true" data-oid-instance-targetable="true">
-                <h3 className="font-mono text-[11px] font-bold text-muted-foreground" data-oid="e5e1827511" data-oid-shared="true" data-oid-instance-targetable="true">{p.label}</h3>
-                <p className="mt-1 font-display text-xl font-bold" data-oid="a97749e976" data-oid-shared="true" data-oid-instance-targetable="true">{v}</p>
-                <p className="text-[10px] text-muted-foreground" data-oid="f23efd4295" data-oid-shared="true" data-oid-instance-targetable="true">{p.unit}</p>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted" data-oid="38d8ce0463" data-oid-shared="true" data-oid-instance-targetable="true">
-                  <div className="h-full rounded-full" style={{ width: `${Math.min(ratio / 4, 1) * 100}%`, backgroundColor: color }} data-oid="9f58d7f758" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-style-dynamic="width,backgroundColor" />
+              <div key={p.key} data-index={index} className="flex flex-col items-center rounded-2xl bg-card p-3 text-center ring-1 ring-border" data-oid="7ac49a133f" data-oid-shared="true" data-oid-instance-targetable="true">
+                <div className="relative size-[72px]" data-oid="f23efd4295" data-oid-shared="true" data-oid-instance-targetable="true">
+                  <svg viewBox="0 0 72 72" className="size-full -rotate-90" aria-hidden="true" data-oid="1735c5fcb1" data-oid-shared="true" data-oid-instance-targetable="true">
+                    <circle cx="36" cy="36" r="30" fill="none" stroke="currentColor" strokeOpacity="0.08" strokeWidth="7" />
+                    <circle cx="36" cy="36" r="30" fill="none" stroke={color} strokeWidth="7" strokeLinecap="round" pathLength={100} strokeDasharray={`${Math.max(2, Math.min(ratio / 2, 1) * 100)} 100`} style={{ transition: "stroke-dasharray 900ms cubic-bezier(.16,1,.3,1)" }} />
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center" data-oid="e7a4f7722c" data-oid-shared="true" data-oid-instance-targetable="true">
+                    <span className="font-display text-base font-bold leading-none" data-oid="3113250544" data-oid-shared="true" data-oid-instance-targetable="true">{v}</span>
+                    <span className="text-[8px] text-muted-foreground" data-oid="c7f276ebde" data-oid-shared="true" data-oid-instance-targetable="true">{p.unit}</span>
+                  </div>
                 </div>
+                <h3 className="mt-1.5 font-mono text-[11px] font-bold" data-oid="bfe6d3fa51" data-oid-shared="true" data-oid-instance-targetable="true">{p.label}</h3>
+                <p className="text-[10px] font-semibold" style={{ color }} data-oid="b2857edec2" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-style-dynamic="color">{ratio <= 1 ? `${Math.round(ratio * 100)}% of limit` : `${ratio.toFixed(1)}× limit`}</p>
               </div>
             )
           })}

@@ -1,109 +1,105 @@
 import { HeartPulse, Play, RotateCcw, Volume2, Wind } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
-import { assetPath } from "../lib/assetPath"
 
 type Props = { onDone: () => void }
 
+const VIDEO_ID = "0q0PhpuFH4Y"
 const DURATION = 20
-
-const SCRIPT = [
-  { t: 0, text: "Good evening. A new global health report warns that dirty air is now one of the biggest threats to our health." },
-  { t: 5, text: "Tiny particles called PM2.5 travel deep into the lungs and the bloodstream." },
-  { t: 9.5, text: "Doctors link them to asthma attacks, heart disease and stroke." },
-  { t: 13, text: "Children, older adults and pregnant women are most at risk." },
-  { t: 16.5, text: "Experts urge everyone to check the air where they live, every single day." },
-]
-
-function pickVoice() {
-  const voices = window.speechSynthesis?.getVoices() ?? []
-  const pref = ["Samantha", "Google UK English Female", "Karen", "Moira", "Serena", "Google US English"]
-  for (const p of pref) {
-    const v = voices.find((x) => x.name.includes(p))
-    if (v) return v
-  }
-  return voices.find((v) => v.lang.startsWith("en")) ?? null
-}
 
 export function NewsIntro({ onDone }: Props) {
   const [phase, setPhase] = useState<"ready" | "playing" | "brand">("ready")
   const [elapsed, setElapsed] = useState(0)
-  const [caption, setCaption] = useState(0)
+  const [started, setStarted] = useState(false)
+  const [meta, setMeta] = useState<{ title: string; author: string }>({ title: "Air pollution and your health", author: "BBC News" })
+  const frameRef = useRef<HTMLIFrameElement>(null)
   const timer = useRef<number | null>(null)
-  const start = useRef(0)
+  const startAt = useRef(0)
 
-  const stopAll = () => {
-    if (timer.current) window.clearInterval(timer.current)
-    window.speechSynthesis?.cancel()
-  }
+  // Real video title + channel for the "who is speaking" strip.
+  useEffect(() => {
+    fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${VIDEO_ID}`)
+      .then((r) => r.json())
+      .then((j) => { if (j?.title) setMeta({ title: j.title, author: j.author_name || "BBC News" }) })
+      .catch(() => {})
+  }, [])
 
-  useEffect(() => () => stopAll(), [])
+  const stopTimer = () => { if (timer.current) window.clearInterval(timer.current); timer.current = null }
+  useEffect(() => () => stopTimer(), [])
 
-  const play = () => {
-    stopAll()
-    setElapsed(0)
-    setCaption(0)
-    setPhase("playing")
-    start.current = performance.now()
-
-    const synth = window.speechSynthesis
-    if (synth) {
-      const voice = pickVoice()
-      SCRIPT.forEach((s, i) => {
-        const u = new SpeechSynthesisUtterance(s.text)
-        if (voice) u.voice = voice
-        u.rate = 1.02
-        u.pitch = 1
-        u.onstart = () => setCaption(i)
-        synth.speak(u)
-      })
-    }
-
+  const beginCountdown = () => {
+    if (timer.current) return
+    setStarted(true)
+    startAt.current = performance.now()
     timer.current = window.setInterval(() => {
-      const sec = (performance.now() - start.current) / 1000
+      const sec = (performance.now() - startAt.current) / 1000
       setElapsed(sec)
-      if (!synth) setCaption(SCRIPT.reduce((b, s, i) => (sec >= s.t ? i : b), 0))
-      if (sec >= DURATION) {
-        stopAll()
-        setPhase("brand")
-      }
+      if (sec >= DURATION) { stopTimer(); setPhase("brand") }
     }, 100)
   }
 
-  const skip = () => { stopAll(); setPhase("brand") }
-  const broll = elapsed >= 8 && elapsed < 14.5
+  // Start the 20 s countdown once YouTube reports the video is actually playing.
+  useEffect(() => {
+    if (phase !== "playing") return
+    const onMsg = (e: MessageEvent) => {
+      if (typeof e.data !== "string" || !e.origin.includes("youtube")) return
+      try {
+        const d = JSON.parse(e.data)
+        if (d?.info?.playerState === 1 || (d?.event === "onStateChange" && d?.info === 1)) beginCountdown()
+      } catch { /* ignore */ }
+    }
+    window.addEventListener("message", onMsg)
+    const fallback = window.setTimeout(beginCountdown, 4000)
+    return () => { window.removeEventListener("message", onMsg); window.clearTimeout(fallback) }
+  }, [phase])
+
+  const onFrameLoad = () => {
+    const w = frameRef.current?.contentWindow
+    if (!w) return
+    w.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*")
+    w.postMessage(JSON.stringify({ event: "command", func: "unMute", args: [] }), "*")
+    w.postMessage(JSON.stringify({ event: "command", func: "playVideo", args: [] }), "*")
+  }
+
+  const play = () => {
+    stopTimer()
+    setElapsed(0)
+    setStarted(false)
+    setPhase("playing")
+  }
+  const skip = () => { stopTimer(); setPhase("brand") }
 
   if (phase === "brand") {
     return (
-      <div className="fixed inset-0 z-[60] flex justify-center overflow-hidden bg-background" data-oid="4d05bec0dd" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
-        <div className="pointer-events-none absolute -left-24 -top-24 size-[420px] rounded-full bg-accent/40 blur-3xl" data-oid="027796dd8e" />
-        <div className="pointer-events-none absolute -bottom-32 -right-24 size-[380px] rounded-full bg-primary/25 blur-3xl" data-oid="c6c95d90d8" />
-        <div className="grain pointer-events-none absolute inset-0" data-oid="5df88561ee" />
-        <div className="relative flex w-full max-w-[430px] animate-fade-in flex-col px-6 pb-12 pt-20" data-oid="d7252a6a7c">
-          <div className="flex items-center gap-2" data-oid="fae4abe8cd">
-            <span className="flex size-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg" data-oid="5d66a055b2">
-              <Wind className="size-6" data-oid="6301a88e18" />
+      <div className="fixed inset-0 z-[60] flex justify-center overflow-hidden bg-background" data-oid="a24a822320" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
+        <div className="pointer-events-none absolute -left-24 -top-24 size-[420px] rounded-full bg-accent/40 blur-3xl" data-oid="c0c1b37e9d" />
+        <div className="pointer-events-none absolute -bottom-32 -right-24 size-[380px] rounded-full bg-primary/25 blur-3xl" data-oid="c204039124" />
+        <div className="grain pointer-events-none absolute inset-0" data-oid="f2db477b6a" />
+        <div className="relative flex w-full max-w-[430px] animate-fade-in flex-col px-6 pb-12 pt-20" data-oid="1a03f86652">
+          <div className="flex items-center gap-2" data-oid="ada0f6f6c4">
+            <span className="flex size-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg" data-oid="7e4f16356b">
+              <Wind className="size-6" data-oid="524cc4412a" />
             </span>
-            <span className="font-display text-2xl font-extrabold tracking-tight" data-oid="c3566866ec">AeroHealth</span>
+            <span className="font-display text-2xl font-extrabold tracking-tight" data-oid="003c530c4d">AeroHealth</span>
           </div>
-          <p className="mt-auto font-mono text-[11px] uppercase tracking-[0.2em] text-primary" data-oid="858337c4fd">You just heard the news</p>
-          <h1 className="mt-3 font-display text-[44px] font-extrabold leading-[1.02] tracking-tight" data-oid="eb9041e1a8">In times like these, every breath matters.</h1>
-          <p className="mt-4 text-base leading-7 text-foreground/75" data-oid="2f48874165">AeroHealth reads the air around you live and tells you exactly how to protect yourself and the people you care about.</p>
-          <ul className="mt-6 flex flex-col gap-2" data-oid="2f1b4eb08f">
-            <li className="flex items-center gap-3 rounded-2xl bg-card/80 p-3 text-sm font-semibold ring-1 ring-border" data-oid="11004b0846">
-              <span className="flex size-8 items-center justify-center rounded-xl bg-accent text-accent-foreground" data-oid="a4cd9ca851"><Wind className="size-4" data-oid="5039a16584" /></span>
+          <p className="mt-auto font-mono text-[11px] uppercase tracking-[0.2em] text-primary" data-oid="dd08422b86">You just heard the news</p>
+          <h1 className="mt-3 font-display text-[44px] font-extrabold leading-[1.02] tracking-tight" data-oid="1f84c1c401">In times like these, every breath matters.</h1>
+          <p className="mt-4 text-base leading-7 text-foreground/75" data-oid="e286116bc8">AeroHealth reads the air around you live and tells you exactly how to protect yourself and the people you care about.</p>
+          <ul className="mt-6 flex flex-col gap-2" data-oid="30144eccfa">
+            <li className="flex items-center gap-3 rounded-2xl bg-card/80 p-3 text-sm font-semibold ring-1 ring-border" data-oid="0988ca64fe">
+              <span className="flex size-8 items-center justify-center rounded-xl bg-accent text-accent-foreground" data-oid="fe5ce3872c"><Wind className="size-4" data-oid="48b2e3aa6d" /></span>
               Live AQI for your exact location
             </li>
-            <li className="flex items-center gap-3 rounded-2xl bg-card/80 p-3 text-sm font-semibold ring-1 ring-border" data-oid="bec7759b08">
-              <span className="flex size-8 items-center justify-center rounded-xl bg-accent text-accent-foreground" data-oid="227c22b0d4"><HeartPulse className="size-4" data-oid="1ee7e284e3" /></span>
+            <li className="flex items-center gap-3 rounded-2xl bg-card/80 p-3 text-sm font-semibold ring-1 ring-border" data-oid="11004b0846">
+              <span className="flex size-8 items-center justify-center rounded-xl bg-accent text-accent-foreground" data-oid="a4cd9ca851"><HeartPulse className="size-4" data-oid="5039a16584" /></span>
               Health advice for asthma, kids and seniors
             </li>
           </ul>
-          <button type="button" onClick={onDone} className="mt-8 w-full rounded-2xl bg-primary py-4 font-display text-lg font-bold text-primary-foreground shadow-[0_20px_40px_-16px_rgba(10,90,70,0.7)] active:scale-[0.98]" data-oid="735499f055">
+          <button type="button" onClick={onDone} className="mt-8 w-full rounded-2xl bg-primary py-4 font-display text-lg font-bold text-primary-foreground shadow-[0_20px_40px_-16px_rgba(10,90,70,0.7)] active:scale-[0.98]" data-oid="db3a2d0978">
             Check the air around me
           </button>
-          <button type="button" onClick={play} className="mx-auto mt-4 flex items-center gap-1.5 text-sm font-semibold text-muted-foreground" data-oid="8d64abeeef">
-            <RotateCcw className="size-4" data-oid="8cf0f65c70" />
-            Replay news
+          <button type="button" onClick={play} className="mx-auto mt-4 flex items-center gap-1.5 text-sm font-semibold text-muted-foreground" data-oid="cbb597c219">
+            <RotateCcw className="size-4" data-oid="69a315596c" />
+            Replay the news
           </button>
         </div>
       </div>
@@ -111,73 +107,88 @@ export function NewsIntro({ onDone }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-[60] flex justify-center overflow-hidden bg-black text-white" data-oid="f083915b81" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
-      <div className="relative h-full w-full max-w-[430px] overflow-hidden" data-oid="555989a443" data-oid-text-editable="false" data-oid-text-source="element:img|element:img|element:div|element:div|expression:31b3cbb6063f|expression:d0ef5019d6aa|expression:95c656c63739">
-        <img
-          src={assetPath("mercury-stock/adobe-stock-753570244-4880c0a9febf.jpg")}
-          alt="News presenter reporting from a television studio"
-          className={phase === "playing" ? "kenburns absolute inset-0 size-full object-cover object-[62%_center]" : "absolute inset-0 size-full object-cover object-[62%_center]"}
-          onError={(event) => { event.currentTarget.hidden = true }} data-oid="ea9480964b" data-oid-classname-dynamic="true"
-        />
-        <img
-          src={assetPath("mercury-stock/adobe-stock-546198196-7bf326059b7b.jpg")}
-          alt="Thick haze over a city skyline"
-          data-on={broll}
-          className="absolute inset-0 size-full scale-110 object-cover opacity-0 transition-opacity duration-700 data-[on=true]:opacity-100"
-          onError={(event) => { event.currentTarget.hidden = true }} data-oid="f1917c626f"
-        />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/90" data-oid="040c545dfe" />
-
-        <div className="absolute inset-x-4 top-14 flex items-center justify-between" data-oid="ecc40feb2a" data-oid-text-editable="false" data-oid-text-source="element:div|element:p|expression:c5ce86fb2aab">
-          <div className="flex items-center gap-2 rounded-md bg-[#D7261E] px-2 py-1" data-oid="75c7ef81ba">
-            <span className="live-dot size-2 rounded-full bg-white" data-oid="8b2b975503" />
-            <span className="font-mono text-[11px] font-bold tracking-[0.18em]" data-oid="efec131657">LIVE</span>
+    <div className="fixed inset-0 z-[60] flex justify-center overflow-hidden bg-black text-white" data-oid="37f786c0c4" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
+      <img
+        src={`https://i.ytimg.com/vi/${VIDEO_ID}/hqdefault.jpg`}
+        alt=""
+        className="pointer-events-none absolute inset-0 size-full scale-125 object-cover opacity-40 blur-2xl"
+        onError={(event) => { event.currentTarget.hidden = true }} data-oid="ffc5726c6c"
+      />
+      <div className="relative flex h-full w-full max-w-[430px] flex-col px-4 pb-10 pt-16" data-oid="0e8bcd4a73" data-oid-text-editable="false" data-oid-text-source="element:div|element:div|expression:3590b43ebb2e">
+        <div className="flex items-center justify-between" data-oid="68baed88df">
+          <div className="flex items-center gap-2" data-oid="9970e24732">
+            <span className="flex items-center gap-1.5 rounded-md bg-[#B80000] px-2 py-1" data-oid="148ed5d3b0">
+              <span className="live-dot size-2 rounded-full bg-white" data-oid="61ec8e6d4b" />
+              <span className="font-mono text-[11px] font-bold tracking-[0.15em]" data-oid="36124ac26b">NEWS</span>
+            </span>
+            <span className="font-mono text-[11px] font-bold tracking-[0.15em] text-white/80" data-oid="dd285bb7e8">{meta.author.toUpperCase()}</span>
           </div>
-          <p className="font-mono text-[11px] font-bold tracking-[0.18em] text-white/85" data-oid="22deb7f3aa">WORLD HEALTH NEWS</p>
-          {phase === "playing" ? (
-            <button type="button" onClick={skip} className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold backdrop-blur" data-oid="ee1d30d7a6">Skip</button>
-          ) : (
-            <span className="w-12" data-oid="d0b8ba614a" />
-          )}
+          <button type="button" onClick={skip} className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold backdrop-blur" data-oid="3a4882ea42">Skip</button>
         </div>
 
-        {broll && (
-          <p className="absolute left-4 top-24 rounded bg-black/50 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.15em] text-white/90" data-oid="f4cea88e83">Haze over a major city</p>
-        )}
-
-        {phase === "ready" && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center px-8 text-center" data-oid="be45fa0cb4">
-            <button type="button" onClick={play} aria-label="Play news report" className="flex size-24 items-center justify-center rounded-full bg-white/20 ring-1 ring-white/40 backdrop-blur-md active:scale-95" data-oid="049433d81a">
-              <Play className="ml-1 size-10 fill-white" data-oid="a84918247e" />
-            </button>
-            <h1 className="mt-6 font-display text-3xl font-extrabold leading-tight" data-oid="eee8c9603f">Tonight: the air we breathe</h1>
-            <p className="mt-2 flex items-center gap-1.5 text-sm text-white/75" data-oid="7be9dfd14d">
-              <Volume2 className="size-4" data-oid="3c4475a211" />
-              Tap to watch with sound · 20 sec
-            </p>
-            <button type="button" onClick={skip} className="mt-8 text-sm font-semibold text-white/60 underline underline-offset-4" data-oid="20d9f0a137">Skip intro</button>
+        <div className="my-auto" data-oid="040c545dfe">
+          <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/15" data-oid="c70b9040d5">
+            {phase === "playing" ? (
+              <iframe
+                ref={frameRef}
+                onLoad={onFrameLoad}
+                src={`https://www.youtube.com/embed/${VIDEO_ID}?autoplay=1&playsinline=1&rel=0&modestbranding=1&controls=1&enablejsapi=1&cc_load_policy=1&origin=${encodeURIComponent(window.location.origin)}`}
+                title={meta.title}
+                allow="autoplay; encrypted-media; picture-in-picture"
+                allowFullScreen
+                className="absolute inset-0 size-full" data-oid="2f06711c4e"
+              />
+            ) : (
+              <button type="button" onClick={play} aria-label="Play BBC news report" className="absolute inset-0 flex items-center justify-center" data-oid="14818d5065">
+                <img
+                  src={`https://i.ytimg.com/vi/${VIDEO_ID}/hqdefault.jpg`}
+                  alt={meta.title}
+                  className="absolute inset-0 size-full object-cover"
+                  onError={(event) => { event.currentTarget.hidden = true }} data-oid="2e4a8b7af5"
+                />
+                <span className="relative flex size-20 items-center justify-center rounded-full bg-[#B80000] shadow-xl active:scale-95" data-oid="921e58aa1f">
+                  <Play className="ml-1 size-9 fill-white" data-oid="3ec0a241a5" />
+                </span>
+              </button>
+            )}
           </div>
-        )}
 
-        {phase === "playing" && (
-          <div className="absolute inset-x-0 bottom-0 pb-10" data-oid="89801bedfd">
-            <p className="mx-4 mb-4 rounded-lg bg-black/55 px-3 py-2 text-center text-[15px] font-medium leading-6 backdrop-blur" data-oid="c55333bac1">{SCRIPT[caption].text}</p>
-            <div className="mx-4 flex items-stretch overflow-hidden rounded-md" data-oid="797a530b80">
-              <span className="flex items-center bg-[#D7261E] px-2.5 font-mono text-[10px] font-bold tracking-[0.15em]" data-oid="95ba446087">BREAKING</span>
-              <div className="flex-1 bg-white px-3 py-1.5 text-foreground" data-oid="4cc113d986">
-                <h2 className="font-display text-[15px] font-extrabold leading-tight" data-oid="cd518da65f">Air pollution: a growing health emergency</h2>
-                <p className="text-[11px] text-muted-foreground" data-oid="8b68d6e264">Ama Mensah · Health Correspondent</p>
-              </div>
-            </div>
-            <div className="mx-4 mt-1 overflow-hidden rounded-sm bg-[#0B2E2A] py-1" data-oid="5d33bbd778">
-              <p className="ticker w-max whitespace-nowrap font-mono text-[11px] text-white/90" data-oid="dca6ca4fe2">
-                WHO: 99% of the world's people breathe air above safe limits ● Air pollution linked to about 7 million early deaths a year ● Check your local AQI before heading outdoors ● WHO: 99% of the world's people breathe air above safe limits ● Air pollution linked to about 7 million early deaths a year ● Check your local AQI before heading outdoors ●&nbsp;
+          <div className="mt-4 flex items-stretch overflow-hidden rounded-lg" data-oid="1fa74ccf86">
+            <span className="flex items-center bg-[#B80000] px-2.5 font-mono text-[10px] font-bold tracking-[0.12em]" data-oid="a896420a63">{phase === "playing" ? "NOW SPEAKING" : "WATCH"}</span>
+            <div className="min-w-0 flex-1 bg-white px-3 py-2 text-foreground" data-oid="20d9f0a137">
+              <h1 className="line-clamp-2 font-display text-[15px] font-extrabold leading-tight" data-oid="6b48f4adab">{meta.title}</h1>
+              <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground" data-oid="45c1b69035" data-oid-text-editable="false" data-oid-text-source="expression:b8d32e09b415|expression:ab61749aca1d|text">
+                {phase === "playing" && (
+                  <span className="flex h-3 items-end gap-[2px]" data-oid="39a09eb153">
+                    <span className="live-dot h-3 w-[3px] rounded-full bg-[#B80000]" data-oid="931c38b91b" />
+                    <span className="live-dot h-2 w-[3px] rounded-full bg-[#B80000]" style={{ animationDelay: "0.3s" }} data-oid="8fc537742a" />
+                    <span className="live-dot h-3 w-[3px] rounded-full bg-[#B80000]" style={{ animationDelay: "0.6s" }} data-oid="3339825554" />
+                  </span>
+                )}
+                {meta.author} on YouTube
               </p>
             </div>
-            <div className="mx-4 mt-3 h-1 overflow-hidden rounded-full bg-white/20" data-oid="82da12147a">
-              <div className="h-full bg-white" style={{ width: `${Math.min(elapsed / DURATION, 1) * 100}%` }} data-oid="262639a8c7" data-oid-style-dynamic="width" />
+          </div>
+        </div>
+
+        {phase === "ready" ? (
+          <div className="text-center" data-oid="7aa78c4269">
+            <p className="flex items-center justify-center gap-1.5 text-sm text-white/80" data-oid="e9d5e34c90">
+              <Volume2 className="size-4" data-oid="46d6eed10a" />
+              Tap play to watch with sound · 20 sec
+            </p>
+            <button type="button" onClick={skip} className="mt-4 text-sm font-semibold text-white/55 underline underline-offset-4" data-oid="b923ea29a1">Skip intro</button>
+          </div>
+        ) : (
+          <div data-oid="f69d7da7fa">
+            <div className="flex justify-between font-mono text-[11px] text-white/60" data-oid="f00e6fd55b">
+              <span data-oid="ab63d68793">{started ? "Playing with sound" : "Starting video…"}</span>
+              <span data-oid="6504af2c62" data-oid-text-editable="false" data-oid-text-source="expression:9dd12e7fac26|text">{Math.max(0, Math.ceil(DURATION - elapsed))}s</span>
             </div>
-            <p className="mt-2 text-center text-[10px] text-white/45" data-oid="b923ea29a1">Illustrative news segment · narration by your device's voice</p>
+            <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/20" data-oid="3beb42ebea">
+              <div className="h-full bg-white" style={{ width: `${Math.min(elapsed / DURATION, 1) * 100}%` }} data-oid="e7dd97762d" data-oid-style-dynamic="width" />
+            </div>
+            <p className="mt-3 text-center text-[11px] text-white/45" data-oid="44c36a538c">No sound? Tap the video once to unmute.</p>
           </div>
         )}
       </div>

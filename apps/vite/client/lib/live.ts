@@ -139,6 +139,35 @@ export async function fetchLiveAir(lat: number, lon: number, place: { name: stri
   }
 }
 
+export type GridPoint = { lat: number; lon: number; aqi: number; pm25: number; wind: number; dir: number }
+
+/** Live AQI + wind for a lat/lon grid (one batched request each). */
+export async function fetchGrid(points: { lat: number; lon: number }[]): Promise<GridPoint[]> {
+  const lats = points.map((p) => p.lat.toFixed(3)).join(",")
+  const lons = points.map((p) => p.lon.toFixed(3)).join(",")
+  const [aq, wx] = await Promise.all([
+    fetch(`${AQ}?latitude=${lats}&longitude=${lons}&current=us_aqi,pm2_5&timezone=GMT`).then((r) => r.json()),
+    fetch(`${WX}?latitude=${lats}&longitude=${lons}&current=wind_speed_10m,wind_direction_10m&timezone=GMT`).then((r) => r.json()).catch(() => null),
+  ])
+  const aqList = Array.isArray(aq) ? aq : [aq]
+  const wxList = Array.isArray(wx) ? wx : wx ? [wx] : []
+  return points
+    .map((p, i) => ({
+      lat: p.lat, lon: p.lon,
+      aqi: aqList[i]?.current?.us_aqi,
+      pm25: aqList[i]?.current?.pm2_5 ?? 0,
+      wind: wxList[i]?.current?.wind_speed_10m ?? 0,
+      dir: wxList[i]?.current?.wind_direction_10m ?? 0,
+    }))
+    .filter((p) => typeof p.aqi === "number")
+    .map((p) => ({ ...p, aqi: Math.max(1, Math.round(p.aqi)) }))
+}
+
+export function fromTile(x: number, y: number, z: number) {
+  const n = 2 ** z
+  return { lon: (x / n) * 360 - 180, lat: (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / n))) * 180) / Math.PI }
+}
+
 /** Web-mercator helpers for the live map (zoom-level tile coordinates). */
 export function toTile(lat: number, lon: number, z: number) {
   const n = 2 ** z

@@ -61,7 +61,7 @@ export function LocationGate({ state, accuracy, onEnable, onSearch }: Props) {
           <p className="mt-0.5 text-xs leading-5 text-background/70" data-oid="94a32015ab">{body}</p>
         </div>
       </div>
-      <div className="relative mt-3 flex gap-2" data-oid="47f0aa257e" data-oid-text-editable="false" data-oid-text-source="expression:ef2fc1a2d658|element:button">
+      <div className="relative mt-3 flex gap-2" data-oid="47f0aa257e" data-oid-text-editable="false" data-oid-text-source="expression:055e057b4fb0|element:button">
         {state !== "unsupported" && (
           <button type="button" onClick={onEnable} className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-accent py-2.5 text-sm font-bold text-accent-foreground active:scale-95" data-oid="4a9a4e1106">
             <Navigation className="size-4 fill-current" data-oid="a1f517b329" />
