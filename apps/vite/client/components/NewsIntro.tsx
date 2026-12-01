@@ -10,7 +10,7 @@ const BRAND_SECONDS = 5
 export function NewsIntro({ onDone }: Props) {
   const [phase, setPhase] = useState<"playing" | "brand">("playing")
   const [elapsed, setElapsed] = useState(0)
-  const [muted, setMuted] = useState(true)
+  const [, setMuted] = useState(true)
   const [brandLeft, setBrandLeft] = useState(BRAND_SECONDS)
   const frameRef = useRef<HTMLIFrameElement>(null)
   const timer = useRef<number | null>(null)
@@ -127,10 +127,9 @@ export function NewsIntro({ onDone }: Props) {
             className="absolute inset-0 size-full border-0" data-oid="74ba689d5a"
           />
         </div>
-        <div className="px-4 pt-4" data-oid="7e1c47e108" data-oid-text-editable="false" data-oid-text-source="element:h1|element:p|expression:ba4980798242|element:div">
+        <div className="px-4 pt-4" data-oid="7e1c47e108">
           <h1 className="font-display text-lg font-extrabold leading-tight" data-oid="0b73418f94">Air pollution</h1>
           <p className="text-xs text-white/60" data-oid="75c7ef81ba">BBC News</p>
-          {muted && <p className="mt-3 text-sm font-semibold text-white/85" data-oid="1c2393554b">Tap the speaker icon on the video to hear it.</p>}
           <div className="mt-4 h-1 overflow-hidden rounded-full bg-white/20" data-oid="dc07a694ab">
             <div className="h-full bg-white" style={{ width: `${Math.min(elapsed / DURATION, 1) * 100}%` }} data-oid="7da3814597" data-oid-style-dynamic="width" />
           </div>
