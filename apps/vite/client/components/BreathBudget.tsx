@@ -13,29 +13,42 @@ const MODE_LABEL: Record<Mode, string> = { rest: "Resting indoors", walk: "Walki
 // WHO 24h PM2.5 guideline (15 µg/m³) × ~16 m³ of air an adult breathes per day.
 const BUDGET = 240
 
-const dayKey = () => `aero-dose-${new Date().toISOString().slice(0, 10)}`
+const dayKey = () => `aero-dose-live-${new Date().toISOString().slice(0, 10)}`
+const REST_RATE_FACTOR = VENT.rest * 0.5 // resting indoors, windows closed
 
-function loadDose(pm: number) {
+function loadTracked() {
   try {
     const raw = localStorage.getItem(dayKey())
-    if (raw) return JSON.parse(raw).dose as number
+    if (raw) return JSON.parse(raw).extra as number
   } catch { /* ignore */ }
-  const d = new Date()
-  const hours = d.getHours() + d.getMinutes() / 60
-  return pm * VENT.rest * 0.5 * hours // estimate for earlier today, resting indoors
+  return 0
+}
+
+/** Dose so far today at this location, from its real hourly readings (assumes resting indoors). */
+function baselineDose(data: LiveAir, now: Date) {
+  const toPm = data.pollutants.pm25 / Math.max(1, data.aqi)
+  const h = now.getHours()
+  const hist = data.past24.slice(Math.max(0, data.past24.length - 1 - h), data.past24.length - 1)
+  const full = hist.reduce((sum, aqi) => sum + aqi * toPm * REST_RATE_FACTOR, 0)
+  const partial = data.pollutants.pm25 * REST_RATE_FACTOR * (now.getMinutes() / 60)
+  return full + partial
 }
 
 export function BreathBudget({ data }: Props) {
   const pm = data.pollutants.pm25
   const [mode, setMode] = useState<Mode>(() => (localStorage.getItem("aero-mode") as Mode) || "rest")
   const [purifier, setPurifier] = useState(() => localStorage.getItem("aero-purifier") === "1")
-  const [dose, setDose] = useState(() => loadDose(pm))
+  const [extra, setExtra] = useState(loadTracked)
+  const [clock, setClock] = useState(() => new Date())
   const [activity, setActivity] = useState<Activity>("run")
   const [duration, setDuration] = useState(30)
   const last = useRef(performance.now())
 
   const infiltration = mode === "rest" ? (purifier ? 0.2 : 0.5) : 1
   const rate = pm * VENT[mode] * infiltration // µg per hour
+  const restRate = pm * REST_RATE_FACTOR
+  // Live tracking adds only what your activity breathes in beyond resting indoors at this place.
+  const dose = Math.max(0, baselineDose(data, clock) + extra)
 
   useEffect(() => {
     last.current = performance.now()
@@ -43,14 +56,15 @@ export function BreathBudget({ data }: Props) {
       const nowT = performance.now()
       const dt = (nowT - last.current) / 3600000
       last.current = nowT
-      setDose((d) => {
-        const next = d + rate * dt
-        try { localStorage.setItem(dayKey(), JSON.stringify({ dose: next })) } catch { /* ignore */ }
+      setClock(new Date())
+      setExtra((x) => {
+        const next = x + (rate - restRate) * dt
+        try { localStorage.setItem(dayKey(), JSON.stringify({ extra: next })) } catch { /* ignore */ }
         return next
       })
     }, 1000)
     return () => clearInterval(t)
-  }, [rate])
+  }, [rate, restRate])
 
   useEffect(() => { localStorage.setItem("aero-mode", mode) }, [mode])
   useEffect(() => { localStorage.setItem("aero-purifier", purifier ? "1" : "0") }, [purifier])
@@ -69,7 +83,7 @@ export function BreathBudget({ data }: Props) {
   const maxDose = Math.max(...doses, 1)
 
   return (
-    <section className="relative overflow-hidden rounded-[32px] bg-foreground p-5 text-background" data-oid="8018c60819" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-text-editable="false" data-oid-text-source="element:div|element:div|element:p|element:div|element:h3|element:div|expression:bbdf6f534861|element:p|element:div|element:p">
+    <section className="relative overflow-hidden rounded-[32px] bg-foreground p-5 text-background" data-oid="8018c60819" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-text-editable="false" data-oid-text-source="element:div|element:div|element:p|element:p|element:div|element:h3|element:div|expression:bbdf6f534861|element:p|element:div|element:p">
       <div className="pointer-events-none absolute -right-20 -top-24 size-64 rounded-full bg-accent/25 blur-3xl" data-oid="6ebae61258" />
       <div className="relative flex items-center justify-between" data-oid="2a18bfd0a2">
         <div data-oid="f486a1ab39">
@@ -82,6 +96,10 @@ export function BreathBudget({ data }: Props) {
         </span>
       </div>
       <p className="relative mt-1 text-xs leading-5 text-background/65" data-oid="1d10fe2eab">Other apps show how dirty the air is. This shows how much of it actually reaches your lungs, based on what you're doing right now.</p>
+      <p className="relative mt-2 inline-flex w-fit items-center gap-1.5 rounded-full bg-background/10 px-2.5 py-1 font-mono text-[10px] font-bold text-background/80" data-oid="389408a8a5" data-oid-text-editable="false" data-oid-text-source="element:span|expression:d7a91f861f50|text|expression:c4dcbb4b94a4|text">
+        <span className="live-dot size-1.5 rounded-full bg-accent" data-oid="9c42ba0438" />
+        {data.name} · PM2.5 {pm} µg/m³ now
+      </p>
 
       <div className="relative mt-4 flex items-center gap-4" data-oid="eced572d79">
         <div className="relative size-[132px] shrink-0" data-oid="1eb7dfb92a">
