@@ -1,5 +1,5 @@
 import {
-  AppWindow, Baby, Bell, Bike, ChevronDown, Clock, Droplets, Fan, HeartPulse, MapPin, RefreshCw, Shield, Sun, Thermometer, Wind, ArrowRight, CheckCircle2,
+  AppWindow, Baby, Bell, Bike, ChevronDown, Clock, Droplets, Fan, HeartPulse, MapPin, RefreshCw, Shield, Sun, Thermometer, Wind, ArrowRight, CheckCircle2, PlayCircle,
 } from "lucide-react"
 import { AqiGauge } from "./AqiGauge"
 import { BreathBudget } from "./BreathBudget"
@@ -18,6 +18,7 @@ type Props = {
   onEnableLocation: () => void
   frameBlocked?: boolean
   onOpenAlerts: () => void
+  onReplayIntro?: () => void
   onRefresh: () => void
 }
 
@@ -25,7 +26,7 @@ const ICONS: Record<Recommendation["icon"], typeof Bike> = {
   run: Bike, window: AppWindow, mask: Shield, purifier: Fan, heart: HeartPulse, child: Baby,
 }
 
-export function HomeScreen({ data, locState, frameBlocked, profile, updatedLabel, refreshing, unread, onOpenLocation, onEnableLocation, onOpenAlerts, onRefresh }: Props) {
+export function HomeScreen({ data, locState, frameBlocked, profile, updatedLabel, refreshing, unread, onOpenLocation, onEnableLocation, onOpenAlerts, onReplayIntro, onRefresh }: Props) {
   return (
     <div className="flex flex-col gap-4 px-5" data-oid="50064c054c" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-text-editable="false">
       <header className="flex items-center justify-between" data-oid="65f500fa3e">
@@ -34,10 +35,15 @@ export function HomeScreen({ data, locState, frameBlocked, profile, updatedLabel
           <span className="truncate font-display text-base font-semibold" data-oid="bca7a03644">{data ? data.name : "Locating…"}</span>
           <ChevronDown className="size-4 shrink-0 text-muted-foreground" data-oid="40ef3e47f7" />
         </button>
+        <div className="flex items-center gap-2" data-oid="a4165b7c83">
+        <button type="button" onClick={onReplayIntro} aria-label="Play the air pollution tips and Inhala intro" className="flex size-11 items-center justify-center rounded-full bg-card/80 text-primary ring-1 ring-border backdrop-blur active:scale-95" data-oid="c17b1ffb73">
+          <PlayCircle className="size-5" data-oid="5e9485d885" />
+        </button>
         <button type="button" onClick={onOpenAlerts} aria-label="Alerts" className="relative flex size-11 items-center justify-center rounded-full bg-card/80 ring-1 ring-border backdrop-blur active:scale-95" data-oid="d1401197ac" data-oid-text-editable="false">
           <Bell className="size-5" data-oid="120bb98ae4" />
           {unread > 0 && <span className="absolute -right-0.5 -top-0.5 flex size-5 items-center justify-center rounded-full bg-destructive font-mono text-[10px] font-bold text-white" data-oid="6415e8a670">{unread}</span>}
         </button>
+        </div>
       </header>
 
       <LocationGate state={locState} frameBlocked={frameBlocked} accuracy={data?.accuracy} onEnable={onEnableLocation} onSearch={onOpenLocation} />

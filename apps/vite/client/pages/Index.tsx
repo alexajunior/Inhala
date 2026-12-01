@@ -159,7 +159,7 @@ export default function Index() {
         <div className="grain absolute inset-0" data-oid="5b4bde366e" />
       </div>
 
-      <div key={tab} className="relative mx-auto w-full max-w-[430px] animate-fade-in pb-36 pt-14" data-oid="bd0b6d4297" data-oid-text-editable="false" data-oid-text-source="expression:1ad45f286702|expression:000b5e5e283f|expression:e7191c590c51|expression:c5e6b71a49b8|expression:e8bb1c2bdcd5">
+      <div key={tab} className="relative mx-auto w-full max-w-[430px] animate-fade-in pb-36 pt-14" data-oid="bd0b6d4297" data-oid-text-editable="false" data-oid-text-source="expression:509abb1ce765|expression:000b5e5e283f|expression:e7191c590c51|expression:c5e6b71a49b8|expression:e8bb1c2bdcd5">
         {(tab === "home" || !data) && (
           <HomeScreen
             data={data}
@@ -172,6 +172,7 @@ export default function Index() {
             onOpenLocation={() => setSheet(true)}
             onEnableLocation={enableLocation}
             onOpenAlerts={() => setTab("alerts")}
+            onReplayIntro={() => { window.scrollTo({ top: 0 }); setPhase("intro") }}
             onRefresh={refresh}
           />
         )}
