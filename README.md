@@ -1,6 +1,26 @@
-# Web app source code
+# Inhala — Live Air Quality
 
-A React, TypeScript and Vite web app. All of its code runs in the browser. It has no server code.
+Inhala is a browser-based air-quality companion that helps you understand the air
+around you and plan your day. It shows local AQI, pollutant levels, weather, and
+hourly forecasts, with location detection or place search.
+
+Use the app to:
+
+- Compare nearby areas on the air-quality map and review trends from the last
+  24 hours up to 30 days.
+- Get activity guidance tailored to selected health profiles, estimate daily
+  pollution exposure, and set AQI or spike alerts.
+- Learn about common pollutants and what AQI levels mean.
+
+Air-quality and weather readings are fetched from Open-Meteo. The app can use
+device location, or estimate your area from your network if location access is
+unavailable. It needs an internet connection; location access is optional.
+Inhala provides general information, not medical advice.
+
+## Run and build the app
+
+Inhala is built with React, TypeScript, and Vite. It runs entirely in the browser
+and has no server-side code.
 
 These steps describe the standard project setup. If the project was changed, check the scripts in `package.json` and `apps/vite/package.json`, and the settings in `apps/vite/vite.config.ts`.
 
