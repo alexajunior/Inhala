@@ -2,7 +2,7 @@ import { AlertTriangle, BellOff, BellRing, Bluetooth, Check, Cpu, Fan, Plus, Wat
 import { AddDeviceSheet, DEVICE_ICON, DEVICE_STATUS, type AddedDevice } from "./AddDeviceSheet"
 import { useEffect, useRef, useState } from "react"
 import { LogoMark } from "./Logo"
-import { notificationsSupported, notify, requestNotifications } from "../lib/notify"
+import { isEmbedded, notificationsSupported, notify, requestNotifications } from "../lib/notify"
 import { getCategory, hourLabels, PROFILE_OPTIONS } from "../lib/aqi"
 import type { LiveAir } from "../lib/live"
 
@@ -78,7 +78,6 @@ export function AlertsScreen({ city, alerts, profile, onToggleProfile, threshold
 
   /** Device-style banner + a real system notification when the browser allows it. */
   const alertSet = (title: string, body: string, tag?: string) => {
-    setBanner({ id: Date.now(), title, body })
     notify(title, body, tag)
   }
   useEffect(() => {
@@ -113,7 +112,6 @@ export function AlertsScreen({ city, alerts, profile, onToggleProfile, threshold
     const perm = await requestNotifications()
     setPerm(perm)
     if (perm !== "granted") {
-      setBanner({ id: Date.now(), title: "Allow notifications", body: `Turn on notifications for Inhala so ${label.toLowerCase()} can reach your device.` })
       setNotifyMsg(perm === "unsupported"
         ? "This browser can't show notifications. On iPhone, add Inhala to your Home Screen first (Share › Add to Home Screen)."
         : "Notifications are blocked. Allow them for this site in your browser settings, then switch this on again.")
@@ -188,7 +186,7 @@ export function AlertsScreen({ city, alerts, profile, onToggleProfile, threshold
           </div>
         </div>
       ) : (
-        <div className="relative overflow-hidden rounded-[24px] bg-foreground p-4 text-background" data-oid="0b4dbce0c3" data-oid-text-editable="false" data-oid-text-source="element:div|element:div|expression:e12fee128881">
+        <div className="relative overflow-hidden rounded-[24px] bg-foreground p-4 text-background" data-oid="0b4dbce0c3" data-oid-text-editable="false" data-oid-text-source="element:div|element:div|expression:b3feeda056bf|expression:e8d51c877b95">
           <div className="pointer-events-none absolute -right-10 -top-12 size-40 rounded-full bg-accent/30 blur-2xl" data-oid="17c638da59" />
           <div className="relative flex items-start gap-3" data-oid="969dc7fbce">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-accent text-accent-foreground" data-oid="4c269e6467">
@@ -205,7 +203,13 @@ export function AlertsScreen({ city, alerts, profile, onToggleProfile, threshold
               </p>
             </div>
           </div>
-          {perm !== "unsupported" && (
+          {isEmbedded() && perm !== "unsupported" && (
+            <a href={window.location.href} target="_blank" rel="noopener noreferrer" className="relative mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-accent py-3 text-sm font-bold text-accent-foreground active:scale-95" data-oid="253861fba7">
+              <BellRing className="size-4" data-oid="5fc50ffc14" />
+              Open Inhala to allow notifications
+            </a>
+          )}
+          {!isEmbedded() && perm !== "unsupported" && (
             <button type="button" onClick={allowNotifications} className="relative mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-accent py-3 text-sm font-bold text-accent-foreground active:scale-95" data-oid="7d68317e46" data-oid-text-editable="false">
               <BellRing className="size-4" data-oid="468f68db13" />
               {perm === "denied" ? "Try again" : "Allow notifications"}
