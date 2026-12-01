@@ -50,7 +50,7 @@ export function AlertsScreen({ city, alerts, profile, onToggleProfile, threshold
         <h1 className="font-display text-4xl font-extrabold tracking-tight" data-oid="5d9416749c">Alerts</h1>
       </header>
 
-      <section className="flex flex-col gap-2" data-oid="d915bb0558" data-oid-text-editable="false" data-oid-text-source="expression:bcb294c4cb90|expression:5ff0b8ba57d5">
+      <section className="flex flex-col gap-2" data-oid="d915bb0558" data-oid-text-editable="false" data-oid-text-source="expression:b020c034b12c|expression:226b11ffd5cd">
         {alerts.length === 0 && (
           <p className="rounded-2xl bg-card p-4 text-sm text-muted-foreground ring-1 ring-border" data-oid="3d5f0a6952">All clear — nothing above your limit in the next 12 hours.</p>
         )}

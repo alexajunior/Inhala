@@ -42,7 +42,7 @@ export function LearnScreen() {
         <ul className="mt-3 flex flex-col gap-2" data-oid="3b0e37c4f5">
           {CATEGORIES.map((c, index) => (
             <li key={c.key} data-index={index} data-oid="b2d7d2e5d1" data-oid-shared="true" data-oid-instance-targetable="true">
-              <button type="button" aria-expanded={band === c.key} onClick={() => setBand(band === c.key ? null : c.key)} className="w-full rounded-2xl bg-card p-3 text-left ring-1 ring-border" data-oid="5ac9d46134" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="element:span|expression:672b740c027d">
+              <button type="button" aria-expanded={band === c.key} onClick={() => setBand(band === c.key ? null : c.key)} className="w-full rounded-2xl bg-card p-3 text-left ring-1 ring-border" data-oid="5ac9d46134" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="element:span|expression:ddb68512a157">
                 <span className="flex items-center gap-3" data-oid="2adb823955" data-oid-shared="true" data-oid-instance-targetable="true">
                   <span className="h-9 w-1.5 rounded-full" style={{ backgroundColor: c.color }} data-oid="143ecd8d4e" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-style-dynamic="backgroundColor" />
                   <span className="flex-1" data-oid="ebed5b8254" data-oid-shared="true" data-oid-instance-targetable="true">
@@ -62,7 +62,7 @@ export function LearnScreen() {
         <h2 className="font-display text-xl font-bold" data-oid="651bf142e3">Guides</h2>
         <ul className="mt-3 flex flex-col gap-2" data-oid="ea1ccd550d">
           {ARTICLES.map((a, index) => (
-            <li key={a.id} data-index={index} className="overflow-hidden rounded-2xl bg-card ring-1 ring-border" data-oid="e0a1083a13" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="element:button|expression:d47f7216995b">
+            <li key={a.id} data-index={index} className="overflow-hidden rounded-2xl bg-card ring-1 ring-border" data-oid="e0a1083a13" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="element:button|expression:ff7842a2dc0e">
               <button type="button" aria-expanded={open === a.id} onClick={() => setOpen(open === a.id ? null : a.id)} className="flex w-full items-center gap-3 p-4 text-left" data-oid="e249bc5c26" data-oid-shared="true" data-oid-instance-targetable="true">
                 <span className="flex-1" data-oid="101b121340" data-oid-shared="true" data-oid-instance-targetable="true">
                   <span className="block font-mono text-[10px] uppercase tracking-wider text-primary" data-oid="e28696aea9" data-oid-shared="true" data-oid-instance-targetable="true">{a.tag}</span>

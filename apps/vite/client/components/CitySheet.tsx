@@ -9,7 +9,7 @@ export function CitySheet({ open, currentId, onSelect, onClose }: Props) {
   if (!open) return null
   const list = CITIES.filter((c) => `${c.name} ${c.country}`.toLowerCase().includes(q.toLowerCase()))
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center" data-oid="c625833d35" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
+    <div className="fixed inset-0 z-50 flex items-end justify-center" data-oid="c625833d35" data-oid-component-root="true">
       <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-foreground/40 backdrop-blur-sm" data-oid="e848012d4b" />
       <div className="relative w-full max-w-[430px] animate-fade-in rounded-t-[32px] bg-card px-5 pb-10 pt-3 shadow-2xl" data-oid="49e22a3a8d">
         <span className="mx-auto block h-1.5 w-10 rounded-full bg-muted" data-oid="5e10116b3f" />
@@ -23,7 +23,7 @@ export function CitySheet({ open, currentId, onSelect, onClose }: Props) {
           <Search className="size-4 text-muted-foreground" data-oid="f165321dfa" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search city" className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground" data-oid="e0e763680d" />
         </label>
-        <ul className="mt-3 flex max-h-[50vh] flex-col gap-2 overflow-y-auto" data-oid="2cbc8e6cdf" data-oid-text-editable="false" data-oid-text-source="expression:f8fc25242adc|expression:bc4764c5928e">
+        <ul className="mt-3 flex max-h-[50vh] flex-col gap-2 overflow-y-auto" data-oid="2cbc8e6cdf" data-oid-text-editable="false" data-oid-text-source="expression:af0b0572bc95|expression:d978e62eaf3b">
           {list.map((c, index) => {
             const cat = getCategory(c.aqi)
             return (
@@ -32,7 +32,7 @@ export function CitySheet({ open, currentId, onSelect, onClose }: Props) {
                   type="button"
                   onClick={() => { onSelect(c.id); onClose() }}
                   aria-selected={c.id === currentId}
-                  className="flex w-full items-center gap-3 rounded-2xl p-3 text-left ring-1 ring-border active:scale-[0.98] aria-selected:bg-secondary aria-selected:ring-primary" data-oid="1a4dde29a4" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="element:span|element:span|expression:8042a41b7108"
+                  className="flex w-full items-center gap-3 rounded-2xl p-3 text-left ring-1 ring-border active:scale-[0.98] aria-selected:bg-secondary aria-selected:ring-primary" data-oid="1a4dde29a4" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="element:span|element:span|expression:c89a09b61c50"
                 >
                   <span className="flex size-12 items-center justify-center rounded-xl font-mono text-sm font-bold text-white" style={{ backgroundColor: cat.color }} data-oid="8817628db8" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-style-dynamic="backgroundColor">{c.aqi}</span>
                   <span className="flex-1" data-oid="776c9434e6" data-oid-shared="true" data-oid-instance-targetable="true">
