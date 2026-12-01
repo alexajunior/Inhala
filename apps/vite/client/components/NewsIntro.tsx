@@ -1,4 +1,5 @@
 import { HeartPulse, Wind } from "lucide-react"
+import { Logo, LogoMark } from "./Logo"
 import { useEffect, useRef, useState } from "react"
 import { assetPath } from "../lib/assetPath"
 
@@ -86,12 +87,7 @@ export function NewsIntro({ onDone }: Props) {
         <div className="pointer-events-none absolute -bottom-32 -right-24 size-[380px] rounded-full bg-primary/25 blur-3xl" data-oid="63bee198c8" />
         <div className="grain pointer-events-none absolute inset-0" data-oid="6b74547f88" />
         <div className="relative flex w-full max-w-[430px] animate-fade-in flex-col px-6 pb-14 pt-20" data-oid="3dffc781ac">
-          <div className="flex items-center gap-2" data-oid="eb9041e1a8">
-            <span className="flex size-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg" data-oid="b7dc7e413a">
-              <Wind className="size-6" data-oid="ce525b97e7" />
-            </span>
-            <span className="font-display text-2xl font-extrabold tracking-tight" data-oid="5201d49c36">AeroHealth</span>
-          </div>
+          <Logo size={48} />
           <p className="mt-auto font-mono text-[11px] uppercase tracking-[0.2em] text-primary" data-oid="1470b8e5c5">Now you know the risk</p>
           <h1 className="mt-3 font-display text-[44px] font-extrabold leading-[1.02] tracking-tight" data-oid="a1bdb0a325">In times like these, every breath matters.</h1>
           <p className="mt-4 text-base leading-7 text-foreground/75" data-oid="db3a2d0978">AeroHealth reads the air around you live and tells you exactly how to protect yourself and the people you care about.</p>
@@ -134,7 +130,7 @@ export function NewsIntro({ onDone }: Props) {
           ))}
         </div>
         <div className="absolute inset-x-4 top-[76px] flex items-center gap-2" data-oid="cd23fd7b5e">
-          <span className="flex size-7 items-center justify-center rounded-lg bg-accent text-accent-foreground" data-oid="04a22b9888"><Wind className="size-4" data-oid="527b756a01" /></span>
+          <LogoMark size={28} />
           <span className="text-sm font-bold" data-oid="862d4cd488">The effects of air pollution</span>
         </div>
 
