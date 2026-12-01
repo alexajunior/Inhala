@@ -1,4 +1,4 @@
-import { HeartPulse, Wind } from "lucide-react"
+import { ChevronLeft, ChevronRight, HeartPulse, Wind } from "lucide-react"
 import { Logo, LogoMark } from "./Logo"
 import { useEffect, useRef, useState } from "react"
 import { assetPath } from "../lib/assetPath"
@@ -54,16 +54,33 @@ export function NewsIntro({ onDone }: Props) {
   const doneRef = useRef(onDone)
   doneRef.current = onDone
 
-  // Story: 5 slides × 4 s, advancing automatically.
+  const slideStart = useRef(performance.now())
+  const indexRef = useRef(0)
+
+  const goTo = (i: number) => {
+    if (i >= SLIDES.length) { setPhase("brand"); return }
+    const next = Math.max(0, i)
+    indexRef.current = next
+    slideStart.current = performance.now()
+    setIndex(next)
+    setProgress(0)
+  }
+
+  // Story: each slide 4 s, advancing automatically; tap left / right to go back / forward.
   useEffect(() => {
     if (phase !== "story") return
-    const t0 = performance.now()
+    slideStart.current = performance.now()
     const t = window.setInterval(() => {
-      const sec = (performance.now() - t0) / 1000
-      const i = Math.min(SLIDES.length - 1, Math.floor(sec / SLIDE_SECONDS))
-      setIndex(i)
-      setProgress((sec % SLIDE_SECONDS) / SLIDE_SECONDS)
-      if (sec >= SLIDES.length * SLIDE_SECONDS) { window.clearInterval(t); setPhase("brand") }
+      const sec = (performance.now() - slideStart.current) / 1000
+      if (sec >= SLIDE_SECONDS) {
+        if (indexRef.current >= SLIDES.length - 1) { window.clearInterval(t); setPhase("brand"); return }
+        indexRef.current += 1
+        slideStart.current = performance.now()
+        setIndex(indexRef.current)
+        setProgress(0)
+      } else {
+        setProgress(sec / SLIDE_SECONDS)
+      }
     }, 50)
     return () => window.clearInterval(t)
   }, [phase])
@@ -134,7 +151,18 @@ export function NewsIntro({ onDone }: Props) {
           <span className="text-sm font-bold" data-oid="862d4cd488">The effects of air pollution</span>
         </div>
 
-        <div key={index} className="absolute inset-x-6 bottom-16 animate-fade-in" data-oid="5d31c1b7ab">
+        <button type="button" aria-label="Previous" onClick={() => goTo(indexRef.current - 1)} className="absolute inset-y-0 left-0 w-1/3 cursor-w-resize bg-transparent" data-oid="1cd1bee16f" />
+        <button type="button" aria-label="Next" onClick={() => goTo(indexRef.current + 1)} className="absolute inset-y-0 right-0 w-2/3 cursor-e-resize bg-transparent" data-oid="ffa4b1902a" />
+        <div className="absolute bottom-6 right-6 z-10 flex gap-2" data-oid="bd770764bd">
+          <button type="button" aria-label="Previous tip" disabled={index === 0} onClick={() => goTo(indexRef.current - 1)} className="flex size-10 items-center justify-center rounded-full bg-white/15 text-white ring-1 ring-white/25 backdrop-blur-md active:scale-90 disabled:opacity-30" data-oid="d48a7306b6">
+            <ChevronLeft className="size-5" data-oid="20d9f0a137" />
+          </button>
+          <button type="button" aria-label="Next tip" onClick={() => goTo(indexRef.current + 1)} className="flex size-10 items-center justify-center rounded-full bg-white/15 text-white ring-1 ring-white/25 backdrop-blur-md active:scale-90" data-oid="296ed5afdf">
+            <ChevronRight className="size-5" data-oid="c54bbd690c" />
+          </button>
+        </div>
+
+        <div key={index} className="pointer-events-none absolute inset-x-6 bottom-16 animate-fade-in" data-oid="5d31c1b7ab">
           <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-accent" data-oid="31d2e13d78">{s.tag}</p>
           <h1 className="mt-2 font-display text-[64px] font-extrabold leading-[0.95] tracking-tight" data-oid="c5b8a36500">{s.stat}</h1>
           <p className="mt-4 max-w-[340px] text-lg leading-7 text-white/90" data-oid="810ded45b3">{s.text}</p>
