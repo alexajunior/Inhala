@@ -220,9 +220,6 @@ function Dashboard({ data, profile, updatedLabel, refreshing, onRefresh }: { dat
         )}
       </section>
 
-      <p className="px-2 text-center font-mono text-[10px] leading-4 text-muted-foreground" data-oid="56b7c175d1" data-oid-text-editable="false" data-oid-text-source="text|expression:9cf1482d77c9|text|expression:e432f667f181">
-        Live data · Open-Meteo / Copernicus CAMS · {data.lat.toFixed(3)}, {data.lon.toFixed(3)}
-      </p>
     </>
   )
 }
