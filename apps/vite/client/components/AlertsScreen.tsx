@@ -1,6 +1,7 @@
 import { AlertTriangle, Bluetooth, Cpu, Fan, Plus, Watch } from "lucide-react"
 import { AddDeviceSheet, DEVICE_ICON, DEVICE_STATUS, type AddedDevice } from "./AddDeviceSheet"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import { LogoMark } from "./Logo"
 import { notify, requestNotifications } from "../lib/notify"
 import { getCategory, hourLabels, PROFILE_OPTIONS } from "../lib/aqi"
 import type { LiveAir } from "../lib/live"
@@ -63,6 +64,35 @@ export function AlertsScreen({ city, alerts, profile, onToggleProfile, threshold
   const [spikes, setSpikes] = useState(() => localStorage.getItem("aero-n-spikes") === "1")
   const [weekly, setWeekly] = useState(() => localStorage.getItem("aero-n-weekly") === "1")
   const [notifyMsg, setNotifyMsg] = useState<string | null>(null)
+  const [banner, setBanner] = useState<{ id: number; title: string; body: string } | null>(null)
+
+  /** Device-style banner + a real system notification when the browser allows it. */
+  const alertSet = (title: string, body: string, tag?: string) => {
+    setBanner({ id: Date.now(), title, body })
+    notify(title, body, tag)
+  }
+  useEffect(() => {
+    if (!banner) return
+    const t = window.setTimeout(() => setBanner(null), 4500)
+    return () => window.clearTimeout(t)
+  }, [banner])
+
+  const firstThreshold = useRef(true)
+  useEffect(() => {
+    if (firstThreshold.current) { firstThreshold.current = false; return }
+    const t = window.setTimeout(() => {
+      alertSet(`Alert limit set to ${threshold} AQI`, `We'll warn you when ${city.name} goes above ${threshold} (${getCategory(threshold).label}).`, "aero-threshold")
+    }, 700)
+    return () => window.clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [threshold])
+
+  const firstProfile = useRef(true)
+  useEffect(() => {
+    if (firstProfile.current) { firstProfile.current = false; return }
+    alertSet("Health profile updated", profile.length ? `Alerts and advice now tailored for: ${profile.join(", ")}.` : "Showing general advice for everyone.", "aero-profile")
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile])
 
   const toggleNotify = async (key: "briefing" | "spikes" | "weekly", on: boolean, set: (v: boolean) => void, label: string) => {
     if (on) {
@@ -72,6 +102,7 @@ export function AlertsScreen({ city, alerts, profile, onToggleProfile, threshold
     }
     const perm = await requestNotifications()
     if (perm !== "granted") {
+      setBanner({ id: Date.now(), title: "Allow notifications", body: `Turn on notifications for AeroHealth so ${label.toLowerCase()} can reach your device.` })
       setNotifyMsg(perm === "unsupported"
         ? "This browser can't show notifications. On iPhone, add AeroHealth to your Home Screen first (Share › Add to Home Screen)."
         : "Notifications are blocked. Allow them for this site in your browser settings, then switch this on again.")
@@ -80,7 +111,7 @@ export function AlertsScreen({ city, alerts, profile, onToggleProfile, threshold
     set(true)
     localStorage.setItem(`aero-n-${key}`, "1")
     setNotifyMsg(null)
-    notify("AeroHealth", `${label} is on for ${city.name}. Air right now: AQI ${city.aqi} (${getCategory(city.aqi).label}).`, `aero-${key}`)
+    alertSet(`${label} on`, `You'll be notified for ${city.name}. Air right now: AQI ${city.aqi} (${getCategory(city.aqi).label}).`, `aero-${key}`)
   }
 
   // Unsafe-air alerts: push the most important live alert once per place.
@@ -117,6 +148,21 @@ export function AlertsScreen({ city, alerts, profile, onToggleProfile, threshold
 
   return (
     <div className="flex flex-col gap-5 px-5" data-oid="b33b888813" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-text-editable="false">
+      {banner && (
+        <div className="fixed inset-x-0 top-14 z-[70] mx-auto w-full max-w-[430px] px-3" data-oid="3e129cbc86">
+          <button key={banner.id} type="button" onClick={() => setBanner(null)} className="flex w-full animate-in items-start gap-3 rounded-[22px] bg-card/90 p-3 text-left shadow-[0_18px_40px_-12px_rgba(0,0,0,0.35)] ring-1 ring-border backdrop-blur-xl fade-in slide-in-from-top-6 duration-500" data-oid="5b71b9abd3">
+            <LogoMark size={38} />
+            <span className="min-w-0 flex-1" data-oid="e797db7e5b">
+              <span className="flex items-center justify-between gap-2" data-oid="003164c901">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground" data-oid="8b7c2cef45">AeroHealth</span>
+                <span className="text-[11px] text-muted-foreground" data-oid="b31dfb250e">now</span>
+              </span>
+              <span className="mt-0.5 block text-sm font-bold" data-oid="f3b4121bda">{banner.title}</span>
+              <span className="block text-[13px] leading-5 text-foreground/75" data-oid="079d983b7c">{banner.body}</span>
+            </span>
+          </button>
+        </div>
+      )}
       <header data-oid="a503a562b7">
         <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground" data-oid="fbce431e15" data-oid-text-editable="false" data-oid-text-source="text|expression:19a915dc9eac">Live alerts · {city.name}</p>
         <h1 className="font-display text-4xl font-extrabold tracking-tight" data-oid="5d9416749c">Alerts</h1>
