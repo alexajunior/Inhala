@@ -148,7 +148,7 @@ export function NewsIntro({ onDone }: Props) {
   return (
     <div className="fixed inset-0 z-[60] flex justify-center bg-black text-white" data-oid="f3613dd52e" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
       <div className="flex h-full w-full max-w-[430px] flex-col justify-center px-0" data-oid="4c4ee040a5">
-        <div className="relative aspect-video w-full overflow-hidden bg-black" data-oid="2a2db1d71f" data-oid-text-editable="false" data-oid-text-source="element:iframe|expression:d92a7b6d9c17|element:div|element:button">
+        <div className="relative aspect-video w-full overflow-hidden bg-black" data-oid="2a2db1d71f" data-oid-text-editable="false" data-oid-text-source="element:iframe|expression:1c7923fc97d5|element:div|element:button">
           <iframe
             key={soundStart ?? "auto"}
             ref={frameRef}
@@ -158,7 +158,7 @@ export function NewsIntro({ onDone }: Props) {
             allow="autoplay; encrypted-media"
             tabIndex={-1}
             data-muted={muted}
-            className="absolute inset-0 size-full scale-[1.14] border-0 data-[muted=false]:pointer-events-none" data-oid="74ba689d5a"
+            className="absolute inset-0 size-full border-0 data-[muted=false]:pointer-events-none" data-oid="74ba689d5a"
           />
           {paused && (
             <div className="pointer-events-none absolute inset-0 bg-black" data-oid="c55333bac1">
