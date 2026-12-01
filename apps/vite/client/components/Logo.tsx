@@ -5,10 +5,10 @@ type Props = {
   className?: string
 }
 
-/** AeroHealth mark: a pair of leaf-shaped lungs, cut by two wind lines, on a deep-teal squircle. */
+/** Inhala mark: a pair of leaf-shaped lungs, cut by two wind lines, on a deep-teal squircle. */
 export function LogoMark({ size = 44 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" role="img" aria-label="AeroHealth" data-oid="469d3e695f" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-callsite-editable="true">
+    <svg width={size} height={size} viewBox="0 0 48 48" role="img" aria-label="Inhala" data-oid="469d3e695f" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-callsite-editable="true">
       <defs>
         <linearGradient id="ah-bg" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#1F8A73" />
@@ -36,8 +36,7 @@ export function Logo({ size = 44, wordmark = true, tone = "dark", className }: P
       {wordmark && (
         <span className="flex flex-col leading-none" data-oid="6582ad0cb7">
           <span className={tone === "dark" ? "font-display text-[22px] tracking-tight text-foreground" : "font-display text-[22px] tracking-tight text-white"} data-oid="8101262e97" data-oid-classname-dynamic="true">
-            <span className="font-extrabold" data-oid="1dc350ab5b">Aero</span>
-            <span className="font-light" data-oid="e2bb14056f">Health</span>
+            <span className="font-extrabold" data-oid="1dc350ab5b">Inhala</span>
           </span>
           <span className={tone === "dark" ? "mt-1 font-mono text-[8.5px] uppercase tracking-[0.28em] text-muted-foreground" : "mt-1 font-mono text-[8.5px] uppercase tracking-[0.28em] text-white/60"} data-oid="e6dc85fee2" data-oid-classname-dynamic="true">Breathe informed</span>
         </span>

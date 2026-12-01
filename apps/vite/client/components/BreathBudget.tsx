@@ -87,7 +87,7 @@ export function BreathBudget({ data }: Props) {
       <div className="pointer-events-none absolute -right-20 -top-24 size-64 rounded-full bg-accent/25 blur-3xl" data-oid="6ebae61258" />
       <div className="relative flex items-center justify-between" data-oid="2a18bfd0a2">
         <div data-oid="f486a1ab39">
-          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-accent" data-oid="be4b55d4f5">Only on AeroHealth</p>
+          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-accent" data-oid="be4b55d4f5">Only on Inhala</p>
           <h2 className="font-display text-2xl font-extrabold tracking-tight" data-oid="3c4e843d03">Lung Dose</h2>
         </div>
         <span className="flex items-center gap-1 rounded-full bg-background/10 px-2.5 py-1 font-mono text-[10px] font-bold" data-oid="e82a0c41a5">

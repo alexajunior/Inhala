@@ -100,7 +100,7 @@ export function NewsIntro({ onDone }: Props) {
           <Logo size={48} />
           <p className="mt-auto font-mono text-[11px] uppercase tracking-[0.2em] text-primary" data-oid="1470b8e5c5">Now you know the risk</p>
           <h1 className="mt-3 font-display text-[44px] font-extrabold leading-[1.02] tracking-tight" data-oid="a1bdb0a325">In times like these, every breath matters.</h1>
-          <p className="mt-4 text-base leading-7 text-foreground/75" data-oid="db3a2d0978">AeroHealth reads the air around you live and tells you exactly how to protect yourself and the people you care about.</p>
+          <p className="mt-4 text-base leading-7 text-foreground/75" data-oid="db3a2d0978">Inhala reads the air around you live and tells you exactly how to protect yourself and the people you care about.</p>
           <ul className="mt-6 flex flex-col gap-2" data-oid="05541b6f19">
             <li className="flex items-center gap-3 rounded-2xl bg-card/80 p-3 text-sm font-semibold ring-1 ring-border" data-oid="4f6ffe3694">
               <span className="flex size-8 items-center justify-center rounded-xl bg-accent text-accent-foreground" data-oid="68f43eec49"><Wind className="size-4" data-oid="0b765556aa" /></span>
