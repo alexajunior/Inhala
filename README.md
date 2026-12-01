@@ -1,4 +1,4 @@
-# Inhala — Live Air Quality
+# Inhala
 
 Inhala is a browser-based air-quality companion that helps you understand the air
 around you and plan your day. It shows local AQI, pollutant levels, weather, and
