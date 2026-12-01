@@ -15,6 +15,7 @@ export function NewsIntro({ onDone }: Props) {
   const [elapsed, setElapsed] = useState(0)
   const [started, setStarted] = useState(false)
   const [muted, setMuted] = useState(true)
+  const [shield, setShield] = useState(false)
   const [src, setSrc] = useState(() => buildSrc(false, 0))
   const [brandLeft, setBrandLeft] = useState(BRAND_SECONDS)
   const frameRef = useRef<HTMLIFrameElement>(null)
@@ -50,6 +51,7 @@ export function NewsIntro({ onDone }: Props) {
 
   /** Turn sound on: unmute, and reload the player with sound from the same moment (works after a tap). */
   const turnSoundOn = () => {
+    setShield(true)
     const wasSilent = soundBlocked.current || mutedRef.current
     soundBlocked.current = false
     send("unMute")
@@ -87,10 +89,26 @@ export function NewsIntro({ onDone }: Props) {
       send("playVideo")
     }, 700)
     const unlock = () => turnSoundOn()
+    // A tap that lands inside the YouTube player gives *it* permission to play sound.
+    // The page loses focus at that moment, so unmute right then and block further player taps.
+    const onBlur = () => {
+      window.setTimeout(() => {
+        if (document.activeElement !== frameRef.current) return
+        soundBlocked.current = false
+        send("unMute")
+        frameRef.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func: "setVolume", args: [100] }), "*")
+        send("playVideo")
+        setMuted(false)
+        setShield(true)
+        window.setTimeout(() => send("playVideo"), 300)
+      }, 0)
+    }
+    window.addEventListener("blur", onBlur)
     window.addEventListener("pointerdown", unlock, { once: true })
     window.addEventListener("keydown", unlock, { once: true })
     return () => {
       window.removeEventListener("message", onMsg)
+      window.removeEventListener("blur", onBlur)
       window.removeEventListener("pointerdown", unlock)
       window.removeEventListener("keydown", unlock)
       window.clearTimeout(fallback)
@@ -163,11 +181,12 @@ export function NewsIntro({ onDone }: Props) {
           onLoad={onFrameLoad}
           src={src}
           title="Air pollution — BBC News"
+          data-shield={shield}
           allow="autoplay; encrypted-media"
           tabIndex={-1}
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[112vh] w-[199vh] -translate-x-1/2 -translate-y-1/2 border-0" data-oid="c43ecb649f"
+          className="absolute left-1/2 top-1/2 h-[112vh] w-[199vh] -translate-x-1/2 -translate-y-1/2 border-0 data-[shield=true]:pointer-events-none" data-oid="c43ecb649f"
         />
-        <button type="button" aria-label="Turn sound on" onClick={turnSoundOn} className="absolute inset-0 cursor-default bg-transparent" data-oid="45cbc20068" />
+        <button type="button" aria-label="Turn sound on" data-shield={shield} onClick={turnSoundOn} className="absolute inset-0 cursor-default bg-transparent data-[shield=false]:hidden" data-oid="45cbc20068" />
         <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/70 to-transparent" data-oid="6ac016b951" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-80 bg-gradient-to-t from-black/90 via-black/50 to-transparent" data-oid="bcd4f7d25b" />
 
@@ -180,9 +199,9 @@ export function NewsIntro({ onDone }: Props) {
         </div>
 
         <div className="absolute inset-x-4 bottom-10" data-oid="7c56d8f0fd">
-          <button type="button" onClick={turnSoundOn} className="mb-4 flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-2 text-sm font-bold backdrop-blur-md active:scale-95" data-oid="b8fd21c582" data-oid-text-editable="false" data-oid-text-source="expression:38b695c3d346|expression:484bc1ce91ad|expression:02f49f974ecb">
+          <button type="button" onClick={turnSoundOn} className="mb-4 flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-2 text-sm font-bold backdrop-blur-md active:scale-95" data-oid="b8fd21c582" data-oid-text-editable="false" data-oid-text-source="expression:38b695c3d346|expression:de361fe80cdb|expression:02f49f974ecb">
             {muted ? <VolumeX className="size-4" data-oid="bb4224bc3a" /> : <Volume2 className="size-4" data-oid="285796853d" />}
-            {!started ? "Starting…" : muted ? "Playing · tap for sound" : "Playing"}
+            {!started ? "Starting…" : muted ? "Playing · tap the video for sound" : "Playing"}
             {!muted && started && (
               <span className="flex h-3 items-end gap-[2px]" data-oid="31d8156501">
                 <span className="live-dot h-3 w-[3px] rounded-full bg-white" data-oid="21877685fe" />
