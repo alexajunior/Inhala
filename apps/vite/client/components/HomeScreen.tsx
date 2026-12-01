@@ -75,7 +75,7 @@ function Dashboard({ data, profile, updatedLabel, refreshing, onRefresh }: { dat
         <div className="relative flex items-center justify-between" data-oid="b5f61cfc8d">
           <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground" data-oid="b92caf7ff6">
             <span className="live-dot size-1.5 rounded-full bg-destructive" data-oid="20bc277f0b" />
-            US AQI · Live
+            Live
           </p>
           <button type="button" onClick={onRefresh} className="flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 font-mono text-[11px] text-muted-foreground active:scale-95" data-oid="74ab0d90d1" data-oid-text-editable="false">
             <RefreshCw className={refreshing ? "size-3 animate-spin" : "size-3"} data-oid="701999989d" data-oid-classname-dynamic="true" />
@@ -87,7 +87,6 @@ function Dashboard({ data, profile, updatedLabel, refreshing, onRefresh }: { dat
           <div className="absolute inset-0 flex flex-col items-center justify-center" data-oid="829f4dd2a6">
             <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground" data-oid="8c7395e6cb">Exposure</span>
             <span className="font-display text-[76px] font-extrabold leading-[0.95] tracking-tight" style={{ color: cat.color }} data-oid="292a5fb2a5" data-oid-style-dynamic="color">{data.aqi}</span>
-            <span className="font-mono text-[11px] font-bold text-muted-foreground" data-oid="432e258fc0">US AQI</span>
           </div>
         </div>
         <div className="relative mt-3 flex flex-col items-center text-center" data-oid="fd7b50398a">
