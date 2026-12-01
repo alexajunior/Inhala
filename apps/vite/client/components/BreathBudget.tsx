@@ -69,7 +69,7 @@ export function BreathBudget({ data }: Props) {
   const maxDose = Math.max(...doses, 1)
 
   return (
-    <section className="relative overflow-hidden rounded-[32px] bg-foreground p-5 text-background" data-oid="8018c60819" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-text-editable="false" data-oid-text-source="element:div|element:div|element:p|element:div|element:h3|element:div|expression:f17a097417d6|element:p|element:div|element:p">
+    <section className="relative overflow-hidden rounded-[32px] bg-foreground p-5 text-background" data-oid="8018c60819" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-text-editable="false" data-oid-text-source="element:div|element:div|element:p|element:div|element:h3|element:div|expression:bbdf6f534861|element:p|element:div|element:p">
       <div className="pointer-events-none absolute -right-20 -top-24 size-64 rounded-full bg-accent/25 blur-3xl" data-oid="6ebae61258" />
       <div className="relative flex items-center justify-between" data-oid="2a18bfd0a2">
         <div data-oid="f486a1ab39">

@@ -1,21 +1,25 @@
-import { HeartPulse, Play, RotateCcw, Volume2, Wind } from "lucide-react"
+import { HeartPulse, Volume2, VolumeX, Wind } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
 type Props = { onDone: () => void }
 
 const VIDEO_ID = "0q0PhpuFH4Y"
 const DURATION = 20
+const BRAND_SECONDS = 5
 
 export function NewsIntro({ onDone }: Props) {
-  const [phase, setPhase] = useState<"ready" | "playing" | "brand">("ready")
+  const [phase, setPhase] = useState<"playing" | "brand">("playing")
   const [elapsed, setElapsed] = useState(0)
   const [started, setStarted] = useState(false)
+  const [muted, setMuted] = useState(true)
+  const [brandLeft, setBrandLeft] = useState(BRAND_SECONDS)
   const [meta, setMeta] = useState<{ title: string; author: string }>({ title: "Air pollution and your health", author: "BBC News" })
   const frameRef = useRef<HTMLIFrameElement>(null)
   const timer = useRef<number | null>(null)
   const startAt = useRef(0)
+  const doneRef = useRef(onDone)
+  doneRef.current = onDone
 
-  // Real video title + channel for the "who is speaking" strip.
   useEffect(() => {
     fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${VIDEO_ID}`)
       .then((r) => r.json())
@@ -26,6 +30,10 @@ export function NewsIntro({ onDone }: Props) {
   const stopTimer = () => { if (timer.current) window.clearInterval(timer.current); timer.current = null }
   useEffect(() => () => stopTimer(), [])
 
+  const send = (func: string) => {
+    frameRef.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args: [] }), "*")
+  }
+
   const beginCountdown = () => {
     if (timer.current) return
     setStarted(true)
@@ -33,164 +41,161 @@ export function NewsIntro({ onDone }: Props) {
     timer.current = window.setInterval(() => {
       const sec = (performance.now() - startAt.current) / 1000
       setElapsed(sec)
-      if (sec >= DURATION) { stopTimer(); setPhase("brand") }
+      if (sec >= DURATION) { stopTimer(); send("pauseVideo"); setPhase("brand") }
     }, 100)
   }
 
-  // Start the 20 s countdown once YouTube reports the video is actually playing.
+  // Listen to the YouTube player: start the 20 s clock when it plays, track mute state.
   useEffect(() => {
     if (phase !== "playing") return
     const onMsg = (e: MessageEvent) => {
       if (typeof e.data !== "string" || !e.origin.includes("youtube")) return
       try {
         const d = JSON.parse(e.data)
-        if (d?.info?.playerState === 1 || (d?.event === "onStateChange" && d?.info === 1)) beginCountdown()
+        const info = d?.info
+        if (info?.playerState === 1 || (d?.event === "onStateChange" && info === 1)) beginCountdown()
+        if (typeof info?.muted === "boolean") setMuted(info.muted)
       } catch { /* ignore */ }
     }
     window.addEventListener("message", onMsg)
     const fallback = window.setTimeout(beginCountdown, 4000)
-    return () => { window.removeEventListener("message", onMsg); window.clearTimeout(fallback) }
+    // Any first touch on the page turns the sound on.
+    const unlock = () => { send("unMute"); send("playVideo") }
+    window.addEventListener("pointerdown", unlock, { once: true })
+    return () => {
+      window.removeEventListener("message", onMsg)
+      window.removeEventListener("pointerdown", unlock)
+      window.clearTimeout(fallback)
+    }
+  }, [phase])
+
+  // Brand screen: 5 s, then straight to the dashboard.
+  useEffect(() => {
+    if (phase !== "brand") return
+    const t0 = performance.now()
+    const t = window.setInterval(() => {
+      const left = BRAND_SECONDS - (performance.now() - t0) / 1000
+      setBrandLeft(Math.max(0, left))
+      if (left <= 0) { window.clearInterval(t); doneRef.current() }
+    }, 100)
+    return () => window.clearInterval(t)
   }, [phase])
 
   const onFrameLoad = () => {
     const w = frameRef.current?.contentWindow
     if (!w) return
     w.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*")
-    w.postMessage(JSON.stringify({ event: "command", func: "unMute", args: [] }), "*")
-    w.postMessage(JSON.stringify({ event: "command", func: "playVideo", args: [] }), "*")
+    send("playVideo")
+    send("unMute") // browsers allow this only when the user has already interacted
   }
 
-  const play = () => {
-    stopTimer()
-    setElapsed(0)
-    setStarted(false)
-    setPhase("playing")
-  }
   const skip = () => { stopTimer(); setPhase("brand") }
 
   if (phase === "brand") {
     return (
-      <div className="fixed inset-0 z-[60] flex justify-center overflow-hidden bg-background" data-oid="a24a822320" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
-        <div className="pointer-events-none absolute -left-24 -top-24 size-[420px] rounded-full bg-accent/40 blur-3xl" data-oid="c0c1b37e9d" />
-        <div className="pointer-events-none absolute -bottom-32 -right-24 size-[380px] rounded-full bg-primary/25 blur-3xl" data-oid="c204039124" />
-        <div className="grain pointer-events-none absolute inset-0" data-oid="f2db477b6a" />
-        <div className="relative flex w-full max-w-[430px] animate-fade-in flex-col px-6 pb-12 pt-20" data-oid="1a03f86652">
-          <div className="flex items-center gap-2" data-oid="ada0f6f6c4">
-            <span className="flex size-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg" data-oid="7e4f16356b">
-              <Wind className="size-6" data-oid="524cc4412a" />
+      <div className="fixed inset-0 z-[60] flex justify-center overflow-hidden bg-background" data-oid="90d6430f2a" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
+        <div className="pointer-events-none absolute -left-24 -top-24 size-[420px] rounded-full bg-accent/40 blur-3xl" data-oid="2dc397267d" />
+        <div className="pointer-events-none absolute -bottom-32 -right-24 size-[380px] rounded-full bg-primary/25 blur-3xl" data-oid="d2abd23429" />
+        <div className="grain pointer-events-none absolute inset-0" data-oid="a0d8e14a88" />
+        <div className="relative flex w-full max-w-[430px] animate-fade-in flex-col px-6 pb-14 pt-20" data-oid="72f14c213c">
+          <div className="flex items-center gap-2" data-oid="735499f055">
+            <span className="flex size-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg" data-oid="b4834445a8">
+              <Wind className="size-6" data-oid="9339ce01f9" />
             </span>
-            <span className="font-display text-2xl font-extrabold tracking-tight" data-oid="003c530c4d">AeroHealth</span>
+            <span className="font-display text-2xl font-extrabold tracking-tight" data-oid="8cf0f65c70">AeroHealth</span>
           </div>
-          <p className="mt-auto font-mono text-[11px] uppercase tracking-[0.2em] text-primary" data-oid="dd08422b86">You just heard the news</p>
-          <h1 className="mt-3 font-display text-[44px] font-extrabold leading-[1.02] tracking-tight" data-oid="1f84c1c401">In times like these, every breath matters.</h1>
-          <p className="mt-4 text-base leading-7 text-foreground/75" data-oid="e286116bc8">AeroHealth reads the air around you live and tells you exactly how to protect yourself and the people you care about.</p>
-          <ul className="mt-6 flex flex-col gap-2" data-oid="30144eccfa">
-            <li className="flex items-center gap-3 rounded-2xl bg-card/80 p-3 text-sm font-semibold ring-1 ring-border" data-oid="0988ca64fe">
-              <span className="flex size-8 items-center justify-center rounded-xl bg-accent text-accent-foreground" data-oid="fe5ce3872c"><Wind className="size-4" data-oid="48b2e3aa6d" /></span>
+          <p className="mt-auto font-mono text-[11px] uppercase tracking-[0.2em] text-primary" data-oid="5db5227840">You just heard the news</p>
+          <h1 className="mt-3 font-display text-[44px] font-extrabold leading-[1.02] tracking-tight" data-oid="75a8cdebd5">In times like these, every breath matters.</h1>
+          <p className="mt-4 text-base leading-7 text-foreground/75" data-oid="caf4d97fee">AeroHealth reads the air around you live and tells you exactly how to protect yourself and the people you care about.</p>
+          <ul className="mt-6 flex flex-col gap-2" data-oid="11030e718c">
+            <li className="flex items-center gap-3 rounded-2xl bg-card/80 p-3 text-sm font-semibold ring-1 ring-border" data-oid="c389b42fdd">
+              <span className="flex size-8 items-center justify-center rounded-xl bg-accent text-accent-foreground" data-oid="c0ae1679e7"><Wind className="size-4" data-oid="86b960faa8" /></span>
               Live AQI for your exact location
             </li>
-            <li className="flex items-center gap-3 rounded-2xl bg-card/80 p-3 text-sm font-semibold ring-1 ring-border" data-oid="11004b0846">
-              <span className="flex size-8 items-center justify-center rounded-xl bg-accent text-accent-foreground" data-oid="a4cd9ca851"><HeartPulse className="size-4" data-oid="5039a16584" /></span>
+            <li className="flex items-center gap-3 rounded-2xl bg-card/80 p-3 text-sm font-semibold ring-1 ring-border" data-oid="6e220948fd">
+              <span className="flex size-8 items-center justify-center rounded-xl bg-accent text-accent-foreground" data-oid="9ea5678a2c"><HeartPulse className="size-4" data-oid="27e797a71d" /></span>
               Health advice for asthma, kids and seniors
             </li>
           </ul>
-          <button type="button" onClick={onDone} className="mt-8 w-full rounded-2xl bg-primary py-4 font-display text-lg font-bold text-primary-foreground shadow-[0_20px_40px_-16px_rgba(10,90,70,0.7)] active:scale-[0.98]" data-oid="db3a2d0978">
-            Check the air around me
-          </button>
-          <button type="button" onClick={play} className="mx-auto mt-4 flex items-center gap-1.5 text-sm font-semibold text-muted-foreground" data-oid="cbb597c219">
-            <RotateCcw className="size-4" data-oid="69a315596c" />
-            Replay the news
-          </button>
+          <div className="mt-10" data-oid="74ba689d5a">
+            <div className="h-1.5 overflow-hidden rounded-full bg-muted" data-oid="2f3afa7d25">
+              <div className="h-full rounded-full bg-primary" style={{ width: `${((BRAND_SECONDS - brandLeft) / BRAND_SECONDS) * 100}%` }} data-oid="36124ac26b" data-oid-style-dynamic="width" />
+            </div>
+            <p className="mt-2 text-center font-mono text-[11px] text-muted-foreground" data-oid="dd285bb7e8" data-oid-text-editable="false" data-oid-text-source="text|expression:eb4b1eb60c5c|text">Opening your dashboard in {Math.ceil(brandLeft)}s…</p>
+          </div>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="fixed inset-0 z-[60] flex justify-center overflow-hidden bg-black text-white" data-oid="37f786c0c4" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
+    <div className="fixed inset-0 z-[60] flex justify-center overflow-hidden bg-black text-white" data-oid="9d94d786af" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
       <img
         src={`https://i.ytimg.com/vi/${VIDEO_ID}/hqdefault.jpg`}
         alt=""
         className="pointer-events-none absolute inset-0 size-full scale-125 object-cover opacity-40 blur-2xl"
-        onError={(event) => { event.currentTarget.hidden = true }} data-oid="ffc5726c6c"
+        onError={(event) => { event.currentTarget.hidden = true }} data-oid="b3a2389e02"
       />
-      <div className="relative flex h-full w-full max-w-[430px] flex-col px-4 pb-10 pt-16" data-oid="0e8bcd4a73" data-oid-text-editable="false" data-oid-text-source="element:div|element:div|expression:17b109cfe3b4">
-        <div className="flex items-center justify-between" data-oid="68baed88df">
-          <div className="flex items-center gap-2" data-oid="9970e24732">
-            <span className="flex items-center gap-1.5 rounded-md bg-[#B80000] px-2 py-1" data-oid="148ed5d3b0">
-              <span className="live-dot size-2 rounded-full bg-white" data-oid="61ec8e6d4b" />
-              <span className="font-mono text-[11px] font-bold tracking-[0.15em]" data-oid="36124ac26b">NEWS</span>
+      <div className="relative flex h-full w-full max-w-[430px] flex-col px-4 pb-10 pt-16" data-oid="d392b8b4e9">
+        <div className="flex items-center justify-between" data-oid="3945cd4cd7">
+          <div className="flex items-center gap-2" data-oid="148d1c9b47">
+            <span className="flex items-center gap-1.5 rounded-md bg-[#B80000] px-2 py-1" data-oid="e114cac37f">
+              <span className="live-dot size-2 rounded-full bg-white" data-oid="c2a35783f2" />
+              <span className="font-mono text-[11px] font-bold tracking-[0.15em]" data-oid="2d130143c7">NEWS</span>
             </span>
-            <span className="font-mono text-[11px] font-bold tracking-[0.15em] text-white/80" data-oid="dd285bb7e8">{meta.author.toUpperCase()}</span>
+            <span className="font-mono text-[11px] font-bold tracking-[0.15em] text-white/80" data-oid="0dc43cea76">{meta.author.toUpperCase()}</span>
           </div>
-          <button type="button" onClick={skip} className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold backdrop-blur" data-oid="3a4882ea42">Skip</button>
+          <button type="button" onClick={skip} className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold backdrop-blur" data-oid="5c341839e4">Skip</button>
         </div>
 
-        <div className="my-auto" data-oid="040c545dfe">
-          <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/15" data-oid="c70b9040d5">
-            {phase === "playing" ? (
-              <iframe
-                ref={frameRef}
-                onLoad={onFrameLoad}
-                src={`https://www.youtube.com/embed/${VIDEO_ID}?autoplay=1&playsinline=1&rel=0&modestbranding=1&controls=1&enablejsapi=1&cc_load_policy=1&origin=${encodeURIComponent(window.location.origin)}`}
-                title={meta.title}
-                allow="autoplay; encrypted-media; picture-in-picture"
-                allowFullScreen
-                className="absolute inset-0 size-full" data-oid="2f06711c4e"
-              />
-            ) : (
-              <button type="button" onClick={play} aria-label="Play BBC news report" className="absolute inset-0 flex items-center justify-center" data-oid="14818d5065">
-                <img
-                  src={`https://i.ytimg.com/vi/${VIDEO_ID}/hqdefault.jpg`}
-                  alt={meta.title}
-                  className="absolute inset-0 size-full object-cover"
-                  onError={(event) => { event.currentTarget.hidden = true }} data-oid="2e4a8b7af5"
-                />
-                <span className="relative flex size-20 items-center justify-center rounded-full bg-[#B80000] shadow-xl active:scale-95" data-oid="921e58aa1f">
-                  <Play className="ml-1 size-9 fill-white" data-oid="3ec0a241a5" />
-                </span>
-              </button>
-            )}
+        <div className="my-auto" data-oid="4d36b29ec3" data-oid-text-editable="false" data-oid-text-source="element:div|expression:faf1ffe3cc2b|element:div">
+          <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/15" data-oid="938626f366">
+            <iframe
+              ref={frameRef}
+              onLoad={onFrameLoad}
+              src={`https://www.youtube.com/embed/${VIDEO_ID}?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&controls=1&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`}
+              title={meta.title}
+              allow="autoplay; encrypted-media; picture-in-picture"
+              allowFullScreen
+              className="absolute inset-0 size-full" data-oid="eee8c9603f"
+            />
           </div>
 
-          <div className="mt-4 flex items-stretch overflow-hidden rounded-lg" data-oid="1fa74ccf86">
-            <span className="flex items-center bg-[#B80000] px-2.5 font-mono text-[10px] font-bold tracking-[0.12em]" data-oid="a896420a63">{phase === "playing" ? "NOW SPEAKING" : "WATCH"}</span>
-            <div className="min-w-0 flex-1 bg-white px-3 py-2 text-foreground" data-oid="20d9f0a137">
-              <h1 className="line-clamp-2 font-display text-[15px] font-extrabold leading-tight" data-oid="6b48f4adab">{meta.title}</h1>
-              <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground" data-oid="45c1b69035" data-oid-text-editable="false" data-oid-text-source="expression:7a5573ed3ac0|expression:ab61749aca1d|text">
-                {phase === "playing" && (
-                  <span className="flex h-3 items-end gap-[2px]" data-oid="39a09eb153">
-                    <span className="live-dot h-3 w-[3px] rounded-full bg-[#B80000]" data-oid="931c38b91b" />
-                    <span className="live-dot h-2 w-[3px] rounded-full bg-[#B80000]" style={{ animationDelay: "0.3s" }} data-oid="8fc537742a" />
-                    <span className="live-dot h-3 w-[3px] rounded-full bg-[#B80000]" style={{ animationDelay: "0.6s" }} data-oid="3339825554" />
-                  </span>
-                )}
+          {muted && (
+            <button type="button" onClick={() => { send("unMute"); send("playVideo"); setMuted(false) }} className="mx-auto mt-4 flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-bold text-black shadow-lg active:scale-95" data-oid="797a530b80">
+              <VolumeX className="size-4" data-oid="95ba446087" />
+              Tap to hear the anchor
+            </button>
+          )}
+
+          <div className="mt-4 flex items-stretch overflow-hidden rounded-lg" data-oid="3edc5171fe">
+            <span className="flex items-center bg-[#B80000] px-2.5 font-mono text-[10px] font-bold tracking-[0.12em]" data-oid="5d33bbd778">NOW SPEAKING</span>
+            <div className="min-w-0 flex-1 bg-white px-3 py-2 text-foreground" data-oid="266a1eadd2">
+              <h1 className="line-clamp-2 font-display text-[15px] font-extrabold leading-tight" data-oid="1667c6119d">{meta.title}</h1>
+              <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground" data-oid="24984f16ae" data-oid-text-editable="false" data-oid-text-source="element:span|expression:ab61749aca1d|text">
+                <span className="flex h-3 items-end gap-[2px]" data-oid="805754864f">
+                  <span className="live-dot h-3 w-[3px] rounded-full bg-[#B80000]" data-oid="0995e873c4" />
+                  <span className="live-dot h-2 w-[3px] rounded-full bg-[#B80000]" style={{ animationDelay: "0.3s" }} data-oid="1383830a75" />
+                  <span className="live-dot h-3 w-[3px] rounded-full bg-[#B80000]" style={{ animationDelay: "0.6s" }} data-oid="143eb79ac4" />
+                </span>
                 {meta.author} on YouTube
               </p>
             </div>
           </div>
         </div>
 
-        {phase === "ready" ? (
-          <div className="text-center" data-oid="7aa78c4269">
-            <p className="flex items-center justify-center gap-1.5 text-sm text-white/80" data-oid="e9d5e34c90">
-              <Volume2 className="size-4" data-oid="46d6eed10a" />
-              Tap play to watch with sound · 20 sec
-            </p>
-            <button type="button" onClick={skip} className="mt-4 text-sm font-semibold text-white/55 underline underline-offset-4" data-oid="b923ea29a1">Skip intro</button>
+        <div data-oid="432d55ab09">
+          <div className="flex justify-between font-mono text-[11px] text-white/60" data-oid="f69a42da76">
+            <span className="flex items-center gap-1.5" data-oid="a2008ab1de" data-oid-text-editable="false" data-oid-text-source="expression:f252287ab8b6|expression:7e178beedf20">
+              {muted ? <VolumeX className="size-3.5" data-oid="c0c2f1b610" /> : <Volume2 className="size-3.5" data-oid="eb3d4d789e" />}
+              {!started ? "Starting video…" : muted ? "Playing muted" : "Playing with sound"}
+            </span>
+            <span data-oid="48d1252126" data-oid-text-editable="false" data-oid-text-source="expression:9dd12e7fac26|text">{Math.max(0, Math.ceil(DURATION - elapsed))}s</span>
           </div>
-        ) : (
-          <div data-oid="f69d7da7fa">
-            <div className="flex justify-between font-mono text-[11px] text-white/60" data-oid="f00e6fd55b">
-              <span data-oid="ab63d68793">{started ? "Playing with sound" : "Starting video…"}</span>
-              <span data-oid="6504af2c62" data-oid-text-editable="false" data-oid-text-source="expression:9dd12e7fac26|text">{Math.max(0, Math.ceil(DURATION - elapsed))}s</span>
-            </div>
-            <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/20" data-oid="3beb42ebea">
-              <div className="h-full bg-white" style={{ width: `${Math.min(elapsed / DURATION, 1) * 100}%` }} data-oid="e7dd97762d" data-oid-style-dynamic="width" />
-            </div>
-            <p className="mt-3 text-center text-[11px] text-white/45" data-oid="44c36a538c">No sound? Tap the video once to unmute.</p>
+          <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/20" data-oid="c2c1de5b52">
+            <div className="h-full bg-white" style={{ width: `${Math.min(elapsed / DURATION, 1) * 100}%` }} data-oid="fc493181ec" data-oid-style-dynamic="width" />
           </div>
-        )}
+        </div>
       </div>
     </div>
   )

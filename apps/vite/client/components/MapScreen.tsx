@@ -1,5 +1,5 @@
-import { Layers, Loader2, LocateFixed, Minus, Navigation, Plus, Wind, X } from "lucide-react"
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react"
+import { Layers, Loader2, LocateFixed, Minus, Plus, Search, Wind, X } from "lucide-react"
+import { useEffect, useMemo, useRef, useState, type PointerEvent, type WheelEvent } from "react"
 import { getCategory } from "../lib/aqi"
 import { fetchGrid, fromTile, toTile, type GridPoint, type LiveAir } from "../lib/live"
 
@@ -8,7 +8,7 @@ type Layer = "aqi" | "pm25"
 
 const TILE = 256
 const COLS = 6
-const ROWS = 8
+const ROWS = 9
 const STOPS: Record<Layer, [number, number[]][]> = {
   aqi: [[0, [47, 163, 107]], [50, [217, 162, 27]], [100, [236, 122, 51]], [150, [224, 69, 63]], [200, [139, 75, 196]], [300, [124, 29, 53]]],
   pm25: [[0, [47, 163, 107]], [12, [217, 162, 27]], [35, [236, 122, 51]], [55, [224, 69, 63]], [150, [139, 75, 196]], [250, [124, 29, 53]]],
@@ -36,10 +36,11 @@ function distanceKm(a: { lat: number; lon: number }, b: { lat: number; lon: numb
 }
 
 export function MapScreen({ data, onOpenLocation }: Props) {
-  const [z, setZ] = useState(9)
-  const [center, setCenter] = useState(() => toTile(data.lat, data.lon, 9))
-  const [size, setSize] = useState({ w: 390, h: 540 })
+  const [z, setZ] = useState(12)
+  const [center, setCenter] = useState(() => toTile(data.lat, data.lon, 12))
+  const [size, setSize] = useState({ w: 430, h: 700 })
   const [layer, setLayer] = useState<Layer>("aqi")
+  const [heatOn, setHeatOn] = useState(true)
   const [windOn, setWindOn] = useState(true)
   const [grid, setGrid] = useState<GridPoint[]>([])
   const [loading, setLoading] = useState(true)
@@ -48,7 +49,10 @@ export function MapScreen({ data, onOpenLocation }: Props) {
   const boxRef = useRef<HTMLDivElement>(null)
   const heatRef = useRef<HTMLCanvasElement>(null)
   const windRef = useRef<HTMLCanvasElement>(null)
-  const drag = useRef<{ x: number; y: number; cx: number; cy: number; moved: boolean; id: number } | null>(null)
+  const pointers = useRef(new Map<number, { x: number; y: number }>())
+  const drag = useRef<{ x: number; y: number; cx: number; cy: number; moved: boolean } | null>(null)
+  const pinch = useRef<{ dist: number } | null>(null)
+  const lastTap = useRef(0)
   const fetchId = useRef(0)
 
   useEffect(() => {
@@ -64,7 +68,7 @@ export function MapScreen({ data, onOpenLocation }: Props) {
     return { x: size.w / 2 + (t.x - center.x) * TILE, y: size.h / 2 + (t.y - center.y) * TILE }
   }
 
-  // Fetch a live grid covering the visible map (debounced while panning).
+  // Live grid of readings covering the visible map.
   useEffect(() => {
     const t = setTimeout(async () => {
       const id = ++fetchId.current
@@ -74,9 +78,7 @@ export function MapScreen({ data, onOpenLocation }: Props) {
         for (let c = 0; c < COLS; c++) {
           const px = -0.08 * size.w + (c / (COLS - 1)) * size.w * 1.16
           const py = -0.06 * size.h + (r / (ROWS - 1)) * size.h * 1.12
-          const tx = center.x + (px - size.w / 2) / TILE
-          const ty = center.y + (py - size.h / 2) / TILE
-          pts.push(fromTile(tx, ty, z))
+          pts.push(fromTile(center.x + (px - size.w / 2) / TILE, center.y + (py - size.h / 2) / TILE, z))
         }
       }
       try {
@@ -97,10 +99,10 @@ export function MapScreen({ data, onOpenLocation }: Props) {
     [grid, z, center.x, center.y, size.w, size.h],
   )
 
-  // Interpolated heat layer.
+  // Soft pollution overlay.
   useEffect(() => {
     const cv = heatRef.current
-    if (!cv || gridPx.length === 0) return
+    if (!cv) return
     const S = 6
     const w = Math.ceil(size.w / S)
     const h = Math.ceil(size.h / S)
@@ -108,6 +110,8 @@ export function MapScreen({ data, onOpenLocation }: Props) {
     cv.height = h
     const ctx = cv.getContext("2d")
     if (!ctx) return
+    ctx.clearRect(0, 0, w, h)
+    if (!heatOn || gridPx.length === 0) return
     const img = ctx.createImageData(w, h)
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
@@ -126,13 +130,13 @@ export function MapScreen({ data, onOpenLocation }: Props) {
         img.data[i] = col[0]
         img.data[i + 1] = col[1]
         img.data[i + 2] = col[2]
-        img.data[i + 3] = 150
+        img.data[i + 3] = 95
       }
     }
     ctx.putImageData(img, 0, 0)
-  }, [gridPx, layer, size.w, size.h])
+  }, [gridPx, layer, heatOn, size.w, size.h])
 
-  // Animated wind particles.
+  // Animated wind streaks.
   useEffect(() => {
     const cv = windRef.current
     if (!cv) return
@@ -147,7 +151,7 @@ export function MapScreen({ data, onOpenLocation }: Props) {
 
     const field = gridPx.map((g) => {
       const rad = (g.dir * Math.PI) / 180
-      const s = Math.min(g.wind, 60) * 0.055
+      const s = Math.min(g.wind, 60) * 0.05
       return { x: g.x, y: g.y, u: -Math.sin(rad) * s, v: Math.cos(rad) * s }
     })
     const vec = (px: number, py: number) => {
@@ -161,7 +165,7 @@ export function MapScreen({ data, onOpenLocation }: Props) {
       return { u: u / den, v: v / den }
     }
     const spawn = () => ({ x: Math.random() * size.w, y: Math.random() * size.h, age: Math.floor(Math.random() * 90) })
-    const parts = Array.from({ length: 420 }, spawn)
+    const parts = Array.from({ length: 360 }, spawn)
     let raf = 0
     const frame = () => {
       raf = requestAnimationFrame(frame)
@@ -170,8 +174,8 @@ export function MapScreen({ data, onOpenLocation }: Props) {
       ctx.fillStyle = "rgba(0,0,0,0.9)"
       ctx.fillRect(0, 0, size.w, size.h)
       ctx.globalCompositeOperation = "source-over"
-      ctx.strokeStyle = "rgba(255,255,255,0.75)"
-      ctx.lineWidth = 1.1
+      ctx.strokeStyle = "rgba(26,115,232,0.55)"
+      ctx.lineWidth = 1.2
       ctx.beginPath()
       for (const p of parts) {
         const { u, v } = vec(p.x, p.y)
@@ -191,28 +195,60 @@ export function MapScreen({ data, onOpenLocation }: Props) {
   }, [gridPx, windOn, size.w, size.h])
 
   const zoomTo = (nz: number) => {
-    const clamped = Math.max(3, Math.min(12, nz))
+    const clamped = Math.max(4, Math.min(17, nz))
+    if (clamped === z) return
     const ll = fromTile(center.x, center.y, z)
     setCenter(toTile(ll.lat, ll.lon, clamped))
     setZ(clamped)
   }
-  const recenter = () => { setCenter(toTile(data.lat, data.lon, z)) }
+  const recenter = () => setCenter(toTile(data.lat, data.lon, z))
 
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
-    drag.current = { x: e.clientX, y: e.clientY, cx: center.x, cy: center.y, moved: false, id: e.pointerId }
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (pointers.current.size === 2) {
+      const [a, b] = [...pointers.current.values()]
+      pinch.current = { dist: Math.hypot(a.x - b.x, a.y - b.y) }
+      drag.current = null
+      return
+    }
+    drag.current = { x: e.clientX, y: e.clientY, cx: center.x, cy: center.y, moved: false }
   }
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!pointers.current.has(e.pointerId)) return
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (pinch.current && pointers.current.size === 2) {
+      const [a, b] = [...pointers.current.values()]
+      const dist = Math.hypot(a.x - b.x, a.y - b.y)
+      const ratio = dist / pinch.current.dist
+      if (ratio > 1.35) { zoomTo(z + 1); pinch.current = { dist } }
+      else if (ratio < 0.74) { zoomTo(z - 1); pinch.current = { dist } }
+      return
+    }
     const d = drag.current
     if (!d) return
     const dx = e.clientX - d.x
     const dy = e.clientY - d.y
     if (!d.moved && Math.hypot(dx, dy) > 5) {
       d.moved = true
-      e.currentTarget.setPointerCapture(d.id)
+      e.currentTarget.setPointerCapture(e.pointerId)
     }
     if (d.moved) setCenter({ x: d.cx - dx / TILE, y: d.cy - dy / TILE })
   }
-  const onUp = () => { drag.current = null }
+  const onUp = (e: PointerEvent<HTMLDivElement>) => {
+    pointers.current.delete(e.pointerId)
+    if (pointers.current.size < 2) pinch.current = null
+    const d = drag.current
+    drag.current = null
+    if (d && !d.moved && e.target === e.currentTarget) {
+      const now = Date.now()
+      if (now - lastTap.current < 300) zoomTo(z + 1)
+      lastTap.current = now
+    }
+  }
+  const onWheel = (e: WheelEvent<HTMLDivElement>) => {
+    if (Math.abs(e.deltaY) < 20) return
+    zoomTo(z + (e.deltaY < 0 ? 1 : -1))
+  }
 
   const n = 2 ** z
   const tiles: { x: number; y: number; key: string }[] = []
@@ -224,6 +260,8 @@ export function MapScreen({ data, onOpenLocation }: Props) {
 
   const me = toPx(data.lat, data.lon)
   const meCat = getCategory(data.aqi)
+  const metersPerPx = (156543.03 * Math.cos((data.lat * Math.PI) / 180)) / n
+  const accuracyPx = data.accuracy ? Math.min(160, Math.max(14, data.accuracy / metersPerPx)) : 0
   const active = selected != null ? gridPx[selected] : null
   const values = grid.map((g) => g.aqi)
   const lo = values.length ? Math.min(...values) : 0
@@ -231,55 +269,33 @@ export function MapScreen({ data, onOpenLocation }: Props) {
   const ranked = [...data.zones].sort((a, b) => b.aqi - a.aqi)
 
   return (
-    <div className="flex flex-col gap-4 px-5" data-oid="30f59db007" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
-      <header className="flex items-end justify-between" data-oid="962c8eecd7">
-        <div data-oid="63b793e7d2">
-          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground" data-oid="42a4906695">Live air · Earth view</p>
-          <h1 className="font-display text-4xl font-extrabold tracking-tight" data-oid="7807023adb">Air Map</h1>
-        </div>
-        <button type="button" onClick={onOpenLocation} className="flex items-center gap-1.5 rounded-full bg-card px-3 py-2 text-sm font-semibold ring-1 ring-border active:scale-95" data-oid="5ead5c132e" data-oid-text-editable="false">
-          <Navigation className="size-3.5 fill-current text-primary" data-oid="c4ba215c50" />
-          {data.name}
-        </button>
-      </header>
-
+    <div className="-mt-14 flex flex-col" data-oid="8f82db2c04" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
       <div
         ref={boxRef}
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerCancel={onUp}
-        className="relative h-[560px] w-full cursor-grab touch-none select-none overflow-hidden rounded-[32px] bg-[#0E1416] shadow-[0_30px_60px_-30px_rgba(5,40,35,0.8)] ring-1 ring-border active:cursor-grabbing" data-oid="c209abe7a8" data-oid-text-editable="false" data-oid-text-source="expression:de73c09516f8|element:canvas|expression:f4011e92a099|element:canvas|expression:906da14014d7|element:div|element:div|element:div|element:div|element:div|expression:f09c0030a715|element:p"
+        onWheel={onWheel}
+        className="relative h-[calc(100vh-110px)] min-h-[560px] w-full cursor-grab touch-none select-none overflow-hidden bg-[#F2EFE9] active:cursor-grabbing" data-oid="3d5621eda4" data-oid-text-editable="false" data-oid-text-source="expression:023e566196e8|element:canvas|element:canvas|expression:98cbea4809be|expression:a979931a3112|element:div|element:div|element:div|element:p|element:div"
       >
         {tiles.map((t, index) => (
           <img
             key={t.key}
             data-index={index}
-            src={`https://a.basemaps.cartocdn.com/dark_nolabels/${z}/${((t.x % n) + n) % n}/${t.y}@2x.png`}
+            src={`https://tile.openstreetmap.org/${z}/${((t.x % n) + n) % n}/${t.y}.png`}
             alt=""
             draggable={false}
-            className="pointer-events-none absolute"
-            style={{ left: size.w / 2 + (t.x - center.x) * TILE, top: size.h / 2 + (t.y - center.y) * TILE, width: TILE + 1, height: TILE + 1 }}
-            onError={(event) => { event.currentTarget.hidden = true }} data-oid="9f8db3de73" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-style-dynamic="left,top,width,height"
+            className="pointer-events-none absolute saturate-[0.85]"
+            style={{ left: size.w / 2 + (t.x - center.x) * TILE, top: size.h / 2 + (t.y - center.y) * TILE, width: TILE + 0.5, height: TILE + 0.5 }}
+            onError={(event) => { event.currentTarget.hidden = true }} data-oid="227aa71a72" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-style-dynamic="left,top,width,height"
           />
         ))}
-        <canvas ref={heatRef} className="pointer-events-none absolute inset-0 size-full mix-blend-screen blur-[6px]" style={{ imageRendering: "auto" }} data-oid="0c6c01f0f9" />
-        {tiles.map((t, index) => (
-          <img
-            key={`l-${t.key}`}
-            data-index={index}
-            src={`https://a.basemaps.cartocdn.com/dark_only_labels/${z}/${((t.x % n) + n) % n}/${t.y}@2x.png`}
-            alt=""
-            draggable={false}
-            className="pointer-events-none absolute opacity-80"
-            style={{ left: size.w / 2 + (t.x - center.x) * TILE, top: size.h / 2 + (t.y - center.y) * TILE, width: TILE + 1, height: TILE + 1 }}
-            onError={(event) => { event.currentTarget.hidden = true }} data-oid="f2e91bfaa8" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-style-dynamic="left,top,width,height"
-          />
-        ))}
-        <canvas ref={windRef} className="pointer-events-none absolute inset-0 size-full" data-oid="36bc4d42e9" />
+        <canvas ref={heatRef} className="pointer-events-none absolute inset-0 size-full blur-[8px]" data-oid="541172fa92" />
+        <canvas ref={windRef} className="pointer-events-none absolute inset-0 size-full" data-oid="cf0b9f7e6b" />
 
         {gridPx.map((g, index) => {
-          if (g.x < 12 || g.y < 70 || g.x > size.w - 12 || g.y > size.h - 70) return null
+          if (g.x < 16 || g.y < 150 || g.x > size.w - 16 || g.y > size.h - 150) return null
           const val = layer === "aqi" ? g.aqi : Math.round(g.pm25)
           const col = colorAt(layer, layer === "aqi" ? g.aqi : g.pm25)
           return (
@@ -289,82 +305,101 @@ export function MapScreen({ data, onOpenLocation }: Props) {
               data-index={index}
               aria-pressed={selected === index}
               onClick={() => setSelected(selected === index ? null : index)}
-              className="absolute flex h-7 min-w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full px-1.5 font-mono text-[11px] font-bold text-white shadow-[0_2px_8px_rgba(0,0,0,0.5)] ring-1 ring-white/40 transition-transform active:scale-90 aria-pressed:z-10 aria-pressed:scale-125 aria-pressed:ring-2 aria-pressed:ring-white"
-              style={{ left: g.x, top: g.y, backgroundColor: `rgb(${col.map(Math.round).join(",")})` }} data-oid="6d22339b9a" data-oid-shared="true" data-oid-style-dynamic="left,top,backgroundColor"
+              className="absolute flex h-7 min-w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white px-1.5 text-[11px] font-bold text-white shadow-[0_1px_4px_rgba(0,0,0,0.35)] transition-transform active:scale-90 aria-pressed:z-10 aria-pressed:scale-125"
+              style={{ left: g.x, top: g.y, backgroundColor: `rgb(${col.map(Math.round).join(",")})` }} data-oid="0315abe561" data-oid-shared="true" data-oid-style-dynamic="left,top,backgroundColor"
             >
               {val}
             </button>
           )
         })}
 
-        <div className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2" style={{ left: me.x, top: me.y }} data-oid="3e87e93189" data-oid-style-dynamic="left,top">
-          <span className="breathe absolute -inset-4 rounded-full bg-white/25" data-oid="9697ae849d" />
-          <span className="relative flex size-11 items-center justify-center rounded-full border-[3px] border-white font-display text-sm font-extrabold text-white shadow-xl" style={{ backgroundColor: meCat.color }} data-oid="bc6e70b56d" data-oid-style-dynamic="backgroundColor">{data.aqi}</span>
+        {accuracyPx > 0 && (
+          <span className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#4285F4]/40 bg-[#4285F4]/15" style={{ left: me.x, top: me.y, width: accuracyPx * 2, height: accuracyPx * 2 }} data-oid="e07ada36ac" data-oid-style-dynamic="left,top,width,height" />
+        )}
+        <div className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2" style={{ left: me.x, top: me.y }} data-oid="1585767d3f" data-oid-style-dynamic="left,top">
+          <span className="breathe absolute -inset-3 rounded-full bg-[#4285F4]/30" data-oid="e6d3bf1518" />
+          <span className="relative block size-[18px] rounded-full border-[3px] border-white bg-[#4285F4] shadow-[0_1px_6px_rgba(0,0,0,0.4)]" data-oid="96524cf6b0" />
+          <span className="absolute left-1/2 top-[-38px] -translate-x-1/2 whitespace-nowrap rounded-full border-2 border-white px-2 py-0.5 text-xs font-bold text-white shadow-md" style={{ backgroundColor: meCat.color }} data-oid="3cf5876649" data-oid-text-editable="false" data-oid-text-source="text|expression:093b6c76cd49" data-oid-style-dynamic="backgroundColor">You · {data.aqi}</span>
         </div>
 
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/60 to-transparent" data-oid="adc177f3d9" />
-        <div className="absolute inset-x-3 top-3 flex items-center justify-between" data-oid="550dc4d631">
-          <div className="flex rounded-full bg-black/55 p-1 backdrop-blur-md" data-oid="1c3e8b7407">
-            <button type="button" aria-pressed={layer === "aqi"} onClick={() => setLayer("aqi")} className="rounded-full px-3 py-1.5 text-xs font-bold text-white/70 aria-pressed:bg-white aria-pressed:text-foreground" data-oid="ec2569db29">US AQI</button>
-            <button type="button" aria-pressed={layer === "pm25"} onClick={() => setLayer("pm25")} className="rounded-full px-3 py-1.5 text-xs font-bold text-white/70 aria-pressed:bg-white aria-pressed:text-foreground" data-oid="47ed191e34">PM2.5</button>
+        <div className="absolute inset-x-3 top-14 flex flex-col gap-2" data-oid="d34fc32675">
+          <button type="button" onClick={onOpenLocation} className="flex h-12 w-full items-center gap-3 rounded-full bg-white px-4 text-left shadow-[0_2px_6px_rgba(0,0,0,0.25)] active:bg-[#F1F3F4]" data-oid="fc273f8869">
+            <Search className="size-5 text-[#5F6368]" data-oid="3979610864" />
+            <span className="flex-1 truncate text-[15px] text-[#5F6368]" data-oid="ef17e8b05e">Search air quality anywhere</span>
+            <span className="flex size-8 items-center justify-center rounded-full bg-primary text-primary-foreground" data-oid="411c115ea5">
+              <Wind className="size-4" data-oid="96fcfb7cad" />
+            </span>
+          </button>
+          <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1" data-oid="bd5d715a08">
+            <button type="button" aria-pressed={layer === "aqi"} onClick={() => setLayer("aqi")} className="shrink-0 rounded-full border border-[#DADCE0] bg-white px-3.5 py-1.5 text-[13px] font-medium text-[#3C4043] shadow-sm aria-pressed:border-[#C2E7FF] aria-pressed:bg-[#C2E7FF] aria-pressed:text-[#001D35]" data-oid="8f6d294b1e">US AQI</button>
+            <button type="button" aria-pressed={layer === "pm25"} onClick={() => setLayer("pm25")} className="shrink-0 rounded-full border border-[#DADCE0] bg-white px-3.5 py-1.5 text-[13px] font-medium text-[#3C4043] shadow-sm aria-pressed:border-[#C2E7FF] aria-pressed:bg-[#C2E7FF] aria-pressed:text-[#001D35]" data-oid="5b7dfdeb39">PM2.5</button>
+            <button type="button" aria-pressed={heatOn} onClick={() => setHeatOn(!heatOn)} className="flex shrink-0 items-center gap-1.5 rounded-full border border-[#DADCE0] bg-white px-3.5 py-1.5 text-[13px] font-medium text-[#3C4043] shadow-sm aria-pressed:border-[#C2E7FF] aria-pressed:bg-[#C2E7FF] aria-pressed:text-[#001D35]" data-oid="171f5ee280">
+              <Layers className="size-3.5" data-oid="2fe223c271" />
+              Heatmap
+            </button>
+            <button type="button" aria-pressed={windOn} onClick={() => setWindOn(!windOn)} className="flex shrink-0 items-center gap-1.5 rounded-full border border-[#DADCE0] bg-white px-3.5 py-1.5 text-[13px] font-medium text-[#3C4043] shadow-sm aria-pressed:border-[#C2E7FF] aria-pressed:bg-[#C2E7FF] aria-pressed:text-[#001D35]" data-oid="1cd11c1b00">
+              <Wind className="size-3.5" data-oid="eb3714f821" />
+              Wind
+            </button>
           </div>
-          <button type="button" aria-pressed={windOn} onClick={() => setWindOn(!windOn)} className="flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-2 text-xs font-bold text-white/70 backdrop-blur-md aria-pressed:bg-accent aria-pressed:text-accent-foreground" data-oid="febc838917">
-            <Wind className="size-3.5" data-oid="563d382bd8" />
-            Wind
+        </div>
+
+        <div className="absolute bottom-44 right-3 flex flex-col gap-3" data-oid="201ee2acd7">
+          <div className="flex flex-col overflow-hidden rounded-lg bg-white shadow-[0_2px_6px_rgba(0,0,0,0.25)]" data-oid="f00e5f4471">
+            <button type="button" onClick={() => zoomTo(z + 1)} aria-label="Zoom in" className="flex size-10 items-center justify-center text-[#5F6368] active:bg-[#F1F3F4]" data-oid="a6fae69936"><Plus className="size-5" data-oid="a793902c0f" /></button>
+            <span className="mx-2 h-px bg-[#E8EAED]" data-oid="38474ee1a9" />
+            <button type="button" onClick={() => zoomTo(z - 1)} aria-label="Zoom out" className="flex size-10 items-center justify-center text-[#5F6368] active:bg-[#F1F3F4]" data-oid="c85f39643c"><Minus className="size-5" data-oid="005bfd60ea" /></button>
+          </div>
+          <button type="button" onClick={recenter} aria-label="Show my location" className="flex size-12 items-center justify-center rounded-full bg-white text-[#1A73E8] shadow-[0_2px_6px_rgba(0,0,0,0.3)] active:bg-[#F1F3F4]" data-oid="e3d3cb402a">
+            <LocateFixed className="size-5" data-oid="c48ea90827" />
           </button>
         </div>
-        <div className="absolute left-3 top-16 flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-semibold text-white/85 backdrop-blur-md" data-oid="370718946f" data-oid-text-editable="false" data-oid-text-source="expression:ed4612d947e2|expression:4ea80e31abca">
-          {loading ? <Loader2 className="size-3 animate-spin" data-oid="af8474ce65" /> : <span className="live-dot size-1.5 rounded-full bg-[#E0453F]" data-oid="998d95b366" />}
-          {loading ? "Sampling live air…" : `${grid.length} live points · ${lo}–${hi} AQI`}
-        </div>
 
-        <div className="absolute right-3 top-1/2 flex -translate-y-1/2 flex-col overflow-hidden rounded-2xl bg-black/55 backdrop-blur-md" data-oid="c6383edcbf">
-          <button type="button" onClick={() => zoomTo(z + 1)} aria-label="Zoom in" className="flex size-10 items-center justify-center text-white active:bg-white/10" data-oid="3cf5876649"><Plus className="size-4" data-oid="9f38594308" /></button>
-          <span className="mx-2 h-px bg-white/15" data-oid="d386ccab88" />
-          <button type="button" onClick={() => zoomTo(z - 1)} aria-label="Zoom out" className="flex size-10 items-center justify-center text-white active:bg-white/10" data-oid="573cee5f52"><Minus className="size-4" data-oid="63b26458ff" /></button>
-          <span className="mx-2 h-px bg-white/15" data-oid="6bac6f570c" />
-          <button type="button" onClick={recenter} aria-label="Recenter on me" className="flex size-10 items-center justify-center text-accent active:bg-white/10" data-oid="fc273f8869"><LocateFixed className="size-4" data-oid="b5b8c9fbd9" /></button>
-        </div>
+        <p className="pointer-events-none absolute bottom-[150px] left-2 rounded bg-white/75 px-1 text-[9px] text-[#5F6368]" data-oid="bf3bcbe21c">© OpenStreetMap contributors · Open-Meteo</p>
 
-        {active ? (
-          <div className="absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-[22px] bg-black/70 p-3 text-white backdrop-blur-md" data-oid="d2546b096e">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl font-display text-lg font-extrabold" style={{ backgroundColor: getCategory(active.aqi).color }} data-oid="e48fa4bcdd" data-oid-style-dynamic="backgroundColor">{active.aqi}</span>
-            <div className="min-w-0 flex-1" data-oid="ca8c657ee8">
-              <h2 className="text-sm font-bold" data-oid="ff366299cd">{getCategory(active.aqi).label}</h2>
-              <p className="text-[11px] text-white/70" data-oid="3a844d01d6" data-oid-text-editable="false" data-oid-text-source="text|expression:73cfdb0273dc|text|expression:b6e5f5fbd76d|text|expression:716d311550ed">PM2.5 {active.pm25.toFixed(1)} µg/m³ · Wind {Math.round(active.wind)} km/h {compass(active.dir)}</p>
-              <p className="text-[11px] text-white/50" data-oid="f3e10bdf1c" data-oid-text-editable="false" data-oid-text-source="expression:37ac32163e5c|text|expression:5f510b4a676e|text|expression:2043d9bd7567">{Math.round(distanceKm(data, active))} km from you · {active.lat.toFixed(2)}, {active.lon.toFixed(2)}</p>
+        <div className="absolute inset-x-0 bottom-0 rounded-t-[24px] bg-white px-4 pb-4 pt-2 shadow-[0_-2px_10px_rgba(0,0,0,0.15)]" data-oid="47bfb60e2f" data-oid-text-editable="false" data-oid-text-source="element:span|expression:682b1d6d7c72">
+          <span className="mx-auto block h-1 w-9 rounded-full bg-[#DADCE0]" data-oid="064a26501e" />
+          {active ? (
+            <div className="mt-3 flex items-center gap-3" data-oid="50902aca96">
+              <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl font-display text-xl font-extrabold text-white" style={{ backgroundColor: getCategory(active.aqi).color }} data-oid="8651280bc5" data-oid-style-dynamic="backgroundColor">{active.aqi}</span>
+              <div className="min-w-0 flex-1" data-oid="c4e7af15a1">
+                <h2 className="text-base font-semibold text-[#202124]" data-oid="31781e4630">{getCategory(active.aqi).label}</h2>
+                <p className="text-[13px] text-[#5F6368]" data-oid="481ed6975d" data-oid-text-editable="false" data-oid-text-source="text|expression:73cfdb0273dc|text|expression:b6e5f5fbd76d|text|expression:716d311550ed">PM2.5 {active.pm25.toFixed(1)} µg/m³ · Wind {Math.round(active.wind)} km/h {compass(active.dir)}</p>
+                <p className="text-[12px] text-[#5F6368]" data-oid="872b94c726" data-oid-text-editable="false" data-oid-text-source="expression:0c2be6394bb1|text">{distanceKm(data, active).toFixed(1)} km from you</p>
+              </div>
+              <button type="button" onClick={() => setSelected(null)} aria-label="Close" className="flex size-9 items-center justify-center rounded-full bg-[#F1F3F4] text-[#5F6368]" data-oid="9276ed3ea9"><X className="size-4" data-oid="5f4fd83a95" /></button>
             </div>
-            <button type="button" onClick={() => setSelected(null)} aria-label="Close" className="flex size-8 items-center justify-center rounded-full bg-white/10" data-oid="573728ab50"><X className="size-4" data-oid="1ef7f1130d" /></button>
-          </div>
-        ) : (
-          <div className="absolute inset-x-3 bottom-3 rounded-[18px] bg-black/55 px-3 py-2.5 backdrop-blur-md" data-oid="143cb264cc">
-            <div className="flex items-center justify-between text-[10px] font-semibold text-white/70" data-oid="9001a61b4c">
-              <span className="flex items-center gap-1" data-oid="9c2c526bfe" data-oid-text-editable="false"><Layers className="size-3" data-oid="f9127fad19" />{layer === "aqi" ? "US AQI" : "PM2.5 µg/m³"}</span>
-              <span data-oid="6ad9f7ab09">Drag to explore · tap a dot</span>
+          ) : (
+            <div className="mt-3" data-oid="4750c75bd5">
+              <div className="flex items-center justify-between" data-oid="d6376c7261">
+                <h2 className="text-base font-semibold text-[#202124]" data-oid="0de3897e6b">{data.name}</h2>
+                <span className="flex items-center gap-1.5 text-[12px] text-[#5F6368]" data-oid="d9705a926d" data-oid-text-editable="false" data-oid-text-source="expression:ec26d604e63e|expression:957b98f30855">
+                  {loading ? <Loader2 className="size-3 animate-spin" data-oid="62e7b1c728" /> : <span className="live-dot size-1.5 rounded-full bg-[#E0453F]" data-oid="44b822e88a" />}
+                  {loading ? "Updating…" : `${grid.length} live points · ${lo}–${hi}`}
+                </span>
+              </div>
+              <div className="mt-2 h-2 rounded-full bg-[linear-gradient(90deg,#2FA36B,#D9A21B,#EC7A33,#E0453F,#8B4BC4,#7C1D35)]" data-oid="5cae63ded4" />
+              <div className="mt-1 flex justify-between text-[10px] text-[#5F6368]" data-oid="e5e7a1354a">
+                <span data-oid="0f4967c359">Good</span>
+                <span data-oid="4bd1f243fa">Moderate</span>
+                <span data-oid="4571ccf43e">Unhealthy</span>
+                <span data-oid="3f5871ef95">Hazardous</span>
+              </div>
+              <p className="mt-2 text-[11px] text-[#80868B]" data-oid="902b01b22f">Drag, pinch or double-tap to explore · tap a dot for details</p>
             </div>
-            <div className="mt-1.5 h-2 rounded-full bg-[linear-gradient(90deg,#2FA36B,#D9A21B,#EC7A33,#E0453F,#8B4BC4,#7C1D35)]" data-oid="4c779825d9" />
-            <div className="mt-1 flex justify-between font-mono text-[9px] text-white/60" data-oid="d88ea19584">
-              <span data-oid="36d0fe01ee">0</span>
-              <span data-oid="35dbaac5af">{layer === "aqi" ? "50" : "12"}</span>
-              <span data-oid="e043591e80">{layer === "aqi" ? "100" : "35"}</span>
-              <span data-oid="e15f0f4b96">{layer === "aqi" ? "150" : "55"}</span>
-              <span data-oid="e46a6aa123">{layer === "aqi" ? "200" : "150"}</span>
-              <span data-oid="9b649ebcb1">{layer === "aqi" ? "300+" : "250+"}</span>
-            </div>
-          </div>
-        )}
-        <p className="pointer-events-none absolute bottom-[86px] right-3 text-[8px] text-white/40" data-oid="00993453ea">© OpenStreetMap · © CARTO · Open-Meteo</p>
+          )}
+        </div>
       </div>
 
-      <section className="overflow-hidden rounded-[28px] bg-card ring-1 ring-border" data-oid="70b360b68f">
-        <h2 className="px-5 pb-2 pt-4 font-display text-lg font-bold" data-oid="47bfb60e2f">Nearby places</h2>
-        <ul data-oid="149fe0ae30">
+      <section className="mx-5 mt-5 overflow-hidden rounded-[28px] bg-card ring-1 ring-border" data-oid="d744ef944a">
+        <h2 className="px-5 pb-2 pt-4 font-display text-lg font-bold" data-oid="5fb4f75091">Nearby places</h2>
+        <ul data-oid="75249298b5">
           {ranked.map((zn, index) => (
-            <li key={`${zn.name}-${index}`} data-index={index} className="flex items-center gap-3 border-t border-border px-5 py-3" data-oid="50902aca96" data-oid-shared="true" data-oid-instance-targetable="true">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl font-mono text-sm font-bold text-white" style={{ backgroundColor: getCategory(zn.aqi).color }} data-oid="8651280bc5" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-style-dynamic="backgroundColor">{zn.aqi}</span>
-              <span className="min-w-0 flex-1" data-oid="c4e7af15a1" data-oid-shared="true" data-oid-instance-targetable="true">
-                <span className="block truncate text-sm font-semibold" data-oid="31781e4630" data-oid-shared="true" data-oid-instance-targetable="true">{zn.name}</span>
-                <span className="block truncate text-xs text-muted-foreground" data-oid="481ed6975d" data-oid-shared="true" data-oid-instance-targetable="true">{zn.note}</span>
+            <li key={`${zn.name}-${index}`} data-index={index} className="flex items-center gap-3 border-t border-border px-5 py-3" data-oid="ce0c7532b9" data-oid-shared="true" data-oid-instance-targetable="true">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl font-mono text-sm font-bold text-white" style={{ backgroundColor: getCategory(zn.aqi).color }} data-oid="45d62e0e73" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-style-dynamic="backgroundColor">{zn.aqi}</span>
+              <span className="min-w-0 flex-1" data-oid="922959927e" data-oid-shared="true" data-oid-instance-targetable="true">
+                <span className="block truncate text-sm font-semibold" data-oid="604218b335" data-oid-shared="true" data-oid-instance-targetable="true">{zn.name}</span>
+                <span className="block truncate text-xs text-muted-foreground" data-oid="aa39ce762f" data-oid-shared="true" data-oid-instance-targetable="true">{zn.note}</span>
               </span>
             </li>
           ))}

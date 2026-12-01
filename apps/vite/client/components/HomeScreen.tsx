@@ -172,7 +172,7 @@ function Dashboard({ data, profile, updatedLabel, refreshing, onRefresh }: { dat
 
       <BreathBudget data={data} />
 
-      <section className="relative overflow-hidden rounded-[28px] bg-primary p-5 text-primary-foreground" data-oid="80adefde4c" data-oid-text-editable="false" data-oid-text-source="element:div|element:h2|element:p|element:p|expression:7c050484e778|expression:509ba43289e7">
+      <section className="relative overflow-hidden rounded-[28px] bg-primary p-5 text-primary-foreground" data-oid="80adefde4c" data-oid-text-editable="false" data-oid-text-source="element:div|element:h2|element:p|element:p|expression:7a0d87e9a6e2|expression:1b2c1ba483c7">
         <div className="pointer-events-none absolute -bottom-16 -left-10 size-48 rounded-full bg-accent/30 blur-3xl" data-oid="2049146b1b" />
         <h2 className="relative flex items-center gap-2 font-display text-xl font-bold" data-oid="15fd5f6f94">
           <HeartPulse className="size-5 text-accent" data-oid="1c49c70565" />
