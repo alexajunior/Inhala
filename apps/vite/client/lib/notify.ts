@@ -1,4 +1,4 @@
-const ICON = `${import.meta.env.BASE_URL}aerohealth-icon.svg`
+const ICON = `${import.meta.env.BASE_URL}inhala-icon.svg`
 
 export function notificationsSupported() {
   return typeof window !== "undefined" && "Notification" in window

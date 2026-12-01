@@ -332,7 +332,7 @@ export function AlertsScreen({ city, alerts, profile, onToggleProfile, threshold
           <div className="flex items-center gap-3 rounded-2xl bg-card p-3 ring-1 ring-border" data-oid="92a7b53f0a">
             <span className="flex size-11 items-center justify-center rounded-xl bg-secondary text-primary" data-oid="6e34167040"><Cpu className="size-5" data-oid="438c4fe857" /></span>
             <div className="flex-1" data-oid="005216fe5e">
-              <h3 className="text-sm font-semibold" data-oid="78434dbadf">AeroSense Home Sensor</h3>
+              <h3 className="text-sm font-semibold" data-oid="78434dbadf">Inhala Home Sensor</h3>
               <p className="font-mono text-[11px] text-muted-foreground" data-oid="55c500da76">{sensor ? `Indoor AQI ${Math.max(5, Math.round(city.aqi * 0.4))} · Living room` : "Disconnected"}</p>
             </div>
             <Switch on={sensor} onChange={() => setSensor(!sensor)} label="Home sensor" />
