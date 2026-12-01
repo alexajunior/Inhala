@@ -62,7 +62,6 @@ function Skeleton() {
         <div className="h-24 animate-pulse rounded-2xl bg-card ring-1 ring-border" data-oid="b2dd6ba0a6" />
         <div className="h-24 animate-pulse rounded-2xl bg-card ring-1 ring-border" data-oid="ce97617ae8" />
       </div>
-      <p className="text-center font-mono text-[11px] text-muted-foreground" data-oid="e8f09da161">Waiting for your location to read the live air…</p>
     </div>
   )
 }

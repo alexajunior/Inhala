@@ -1,4 +1,4 @@
-import { Loader2, LocateFixed, MapPinOff, Navigation, Search, Settings } from "lucide-react"
+import { LocateFixed, MapPinOff, Navigation, Search, Settings } from "lucide-react"
 
 export type LocState = "locating" | "gps" | "denied" | "off" | "approx" | "search" | "unsupported"
 
@@ -12,27 +12,14 @@ type Props = {
 
 /** Location status card shown on the dashboard. */
 export function LocationGate({ state, accuracy, onEnable, onSearch }: Props) {
+  if (state === "locating") return null
+
   if (state === "gps") {
     return (
       <div className="flex items-center gap-2 rounded-full bg-secondary px-3 py-2 text-xs font-semibold text-primary" data-oid="fe642f1ffc" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
         <Navigation className="size-3.5 fill-current" data-oid="d7d3c21ebc" />
         <span className="flex-1" data-oid="71010ae1cd" data-oid-text-editable="false" data-oid-text-source="text|expression:ef03317c64f6">Live at your precise location{accuracy ? ` · ±${Math.round(accuracy)} m` : ""}</span>
         <button type="button" onClick={onEnable} className="rounded-full bg-card px-2.5 py-1 text-[11px] ring-1 ring-border active:scale-95" data-oid="614ed37d7f">Re-locate</button>
-      </div>
-    )
-  }
-
-  if (state === "locating") {
-    return (
-      <div className="flex items-center gap-3 rounded-[24px] bg-card p-4 ring-1 ring-border" data-oid="ae40a607ed" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
-        <span className="relative flex size-11 shrink-0 items-center justify-center" data-oid="1f42cb329d">
-          <span className="breathe absolute inset-0 rounded-full bg-primary/25" data-oid="b055030ba8" />
-          <Loader2 className="relative size-5 animate-spin text-primary" data-oid="8c570bc477" />
-        </span>
-        <div data-oid="f9a153baba">
-          <h2 className="font-display text-base font-bold" data-oid="22058fbf79">Finding your location…</h2>
-          <p className="text-xs leading-5 text-muted-foreground" data-oid="2e2abadbd9">Tap “Allow” when your device asks, so we can read the air exactly where you are.</p>
-        </div>
       </div>
     )
   }
