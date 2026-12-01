@@ -9,12 +9,19 @@ const W = 340
 const H = 170
 
 export function TrendsScreen({ data }: Props) {
-  const [range, setRange] = useState<"24h" | "7d">("24h")
-  const series = range === "24h" ? data.past24 : data.weekly
+  const [range, setRange] = useState<"24h" | "7d" | "14d" | "30d">("24h")
+  const daily = data.daily ?? data.weekly
+  const dates = data.dailyDates ?? []
+  const series = range === "24h" ? data.past24 : range === "7d" ? data.weekly : range === "14d" ? daily.slice(-14) : daily.slice(-30)
   const n = series.length
+  const fmt = (d?: string) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "")
+  const dateSlice = dates.slice(-n)
+  const step = range === "14d" ? 4 : 7
   const labels = range === "24h"
     ? series.map((_, i) => (i === n - 1 ? "Now" : (n - 1 - i) % 6 === 0 ? `-${n - 1 - i}h` : ""))
-    : dayLabels().slice(7 - n)
+    : range === "7d"
+      ? dayLabels().slice(7 - n)
+      : series.map((_, i) => (i === n - 1 ? "Today" : (n - 1 - i) % step === 0 ? fmt(dateSlice[i]) : ""))
   const max = Math.max(60, ...series) * 1.15
   const pts = series.map((v, i) => [16 + (i / Math.max(1, n - 1)) * (W - 32), 12 + (1 - v / max) * (H - 36)] as const)
   const line = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ")
@@ -33,8 +40,10 @@ export function TrendsScreen({ data }: Props) {
       </header>
 
       <div className="flex rounded-full bg-muted p-1" data-oid="7482916243">
-        <button type="button" aria-pressed={range === "24h"} onClick={() => setRange("24h")} className="flex-1 rounded-full py-1.5 text-[13px] font-semibold text-muted-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow" data-oid="bffcef11c3">24 Hours</button>
-        <button type="button" aria-pressed={range === "7d"} onClick={() => setRange("7d")} className="flex-1 rounded-full py-1.5 text-[13px] font-semibold text-muted-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow" data-oid="49ed5c0a46">7 Days</button>
+        <button type="button" aria-pressed={range === "24h"} onClick={() => setRange("24h")} className="flex-1 rounded-full py-1.5 text-[13px] font-semibold text-muted-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow" data-oid="bffcef11c3">24H</button>
+        <button type="button" aria-pressed={range === "7d"} onClick={() => setRange("7d")} className="flex-1 rounded-full py-1.5 text-[13px] font-semibold text-muted-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow" data-oid="49ed5c0a46">7D</button>
+        <button type="button" aria-pressed={range === "14d"} onClick={() => setRange("14d")} className="flex-1 rounded-full py-1.5 text-[13px] font-semibold text-muted-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow" data-oid="af44b80405">2 Weeks</button>
+        <button type="button" aria-pressed={range === "30d"} onClick={() => setRange("30d")} className="flex-1 rounded-full py-1.5 text-[13px] font-semibold text-muted-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow" data-oid="ce70e4225c">Month</button>
       </div>
 
       <section className="rounded-[22px] p-4 ring-1 ring-border glass" data-oid="5434470951">
@@ -45,7 +54,7 @@ export function TrendsScreen({ data }: Props) {
             {Math.abs(change)}
           </span>
         </div>
-        <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 h-auto w-full" aria-label="AQI chart" data-oid="2a65a8bbf2" data-oid-text-editable="false" data-oid-text-source="element:defs|expression:4a845b2ab4f9|element:path|element:path|expression:5703e9d98ec6|expression:55b242e83b07">
+        <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 h-auto w-full" aria-label="AQI chart" data-oid="2a65a8bbf2" data-oid-text-editable="false" data-oid-text-source="element:defs|expression:4a845b2ab4f9|element:path|element:path|expression:8e21bf33576a|expression:55b242e83b07">
           <defs>
             <linearGradient id="area" x1="0" x2="0" y1="0" y2="1">
               <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.4" />
@@ -64,7 +73,7 @@ export function TrendsScreen({ data }: Props) {
           <path d={area} fill="url(#area)" />
           <path d={line} fill="none" stroke="var(--primary)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
           {pts.map(([x, y], i) => (
-            <circle key={i} cx={x} cy={y} r={range === "7d" ? 5 : 2.4} fill={getCategory(series[i]).color} stroke="#fff" strokeWidth="1.5" />
+            <circle key={i} cx={x} cy={y} r={range === "7d" ? 5 : range === "14d" ? 3.6 : range === "30d" ? 2.8 : 2.4} fill={getCategory(series[i]).color} stroke="#fff" strokeWidth="1.5" />
           ))}
           {labels.map((l, i) => (
             <text key={i} x={pts[i]?.[0] ?? 0} y={H - 6} textAnchor="middle" fill="currentColor" fillOpacity="0.55" fontSize="9">{l}</text>

@@ -7,6 +7,8 @@ export type LiveAir = City & {
   lon: number
   region: string
   past24: number[]
+  daily: number[]
+  dailyDates: string[]
   source: Source
   accuracy?: number
   fetchedAt: number
@@ -72,7 +74,7 @@ const DIRS = ["North", "North-east", "South-east", "South", "South-west", "North
 const RING_KM = 14
 
 export async function fetchLiveAir(lat: number, lon: number, place: { name: string; region: string; country: string }, source: Source, accuracy?: number): Promise<LiveAir> {
-  const aqUrl = `${AQ}?latitude=${lat}&longitude=${lon}&current=us_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,sulphur_dioxide,carbon_monoxide,uv_index,us_aqi_pm2_5,us_aqi_pm10,us_aqi_ozone,us_aqi_nitrogen_dioxide,us_aqi_sulphur_dioxide,us_aqi_carbon_monoxide&hourly=us_aqi&past_days=7&forecast_days=2&timezone=auto`
+  const aqUrl = `${AQ}?latitude=${lat}&longitude=${lon}&current=us_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,sulphur_dioxide,carbon_monoxide,uv_index,us_aqi_pm2_5,us_aqi_pm10,us_aqi_ozone,us_aqi_nitrogen_dioxide,us_aqi_sulphur_dioxide,us_aqi_carbon_monoxide&hourly=us_aqi&past_days=31&forecast_days=2&timezone=auto`
   const wxUrl = `${WX}?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,is_day&timezone=auto`
 
   const ring = DIRS.map((d, i) => {
@@ -95,7 +97,7 @@ export async function fetchLiveAir(lat: number, lon: number, place: { name: stri
   const series = fill(aqRes.hourly.us_aqi)
   const hourKey = String(c.time).slice(0, 13)
   let idx = times.findIndex((t) => t.startsWith(hourKey))
-  if (idx < 0) idx = Math.min(series.length - 1, 7 * 24 + new Date().getHours())
+  if (idx < 0) idx = Math.min(series.length - 1, 31 * 24 + new Date().getHours())
 
   const aqi = Math.max(1, Math.round(c.us_aqi ?? series[idx]))
   const hourly = [aqi, ...series.slice(idx + 1, idx + 12)]
@@ -106,7 +108,10 @@ export async function fetchLiveAir(lat: number, lon: number, place: { name: stri
     const d = t.slice(0, 10)
     days.set(d, [...(days.get(d) ?? []), series[i]])
   })
-  const weekly = [...days.values()].slice(-7).map((v) => Math.round(v.reduce((a, b) => a + b, 0) / v.length))
+  const dayEntries = [...days.entries()].slice(-30)
+  const daily = dayEntries.map(([, v]) => Math.round(v.reduce((a, b) => a + b, 0) / v.length))
+  const dailyDates = dayEntries.map(([d]) => d)
+  const weekly = daily.slice(-7)
 
   const subs: [string, number][] = [
     ["PM2.5", c.us_aqi_pm2_5 ?? 0], ["PM10", c.us_aqi_pm10 ?? 0], ["O₃", c.us_aqi_ozone ?? 0],
@@ -139,7 +144,7 @@ export async function fetchLiveAir(lat: number, lon: number, place: { name: stri
     },
     temp: Math.round(w?.temperature_2m ?? 0), humidity: Math.round(w?.relative_humidity_2m ?? 0),
     wind: Math.round(w?.wind_speed_10m ?? 0), uv: Math.round(c.uv_index ?? 0), isDay: (w?.is_day ?? 1) === 1,
-    hourly, past24, weekly, zones,
+    hourly, past24, weekly, daily, dailyDates, zones,
     fetchedAt: Date.now(),
   }
 }
