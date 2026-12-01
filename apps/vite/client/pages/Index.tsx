@@ -19,7 +19,7 @@ export default function Index() {
   const [refreshing, setRefreshing] = useState(false)
   const [sheet, setSheet] = useState(false)
   const [now, setNow] = useState(Date.now())
-  const [profile, setProfile] = useState<string[]>(["Asthma"])
+  const [profile, setProfile] = useState<string[]>([])
   const [threshold, setThreshold] = useState(100)
   const req = useRef(0)
   const hasData = useRef(false)
