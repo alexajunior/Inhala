@@ -59,6 +59,12 @@ export function NewsIntro({ onDone }: Props) {
     }
     window.addEventListener("message", onMsg)
     const fallback = window.setTimeout(beginCountdown, 4000)
+    // Keep nudging the player until it is actually playing.
+    const kick = window.setInterval(() => {
+      frameRef.current?.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*")
+      send("mute")
+      send("playVideo")
+    }, 700)
     // Any first touch on the page turns the sound on.
     const unlock = () => { send("unMute"); send("playVideo") }
     window.addEventListener("pointerdown", unlock, { once: true })
@@ -66,6 +72,7 @@ export function NewsIntro({ onDone }: Props) {
       window.removeEventListener("message", onMsg)
       window.removeEventListener("pointerdown", unlock)
       window.clearTimeout(fallback)
+      window.clearInterval(kick)
     }
   }, [phase])
 
@@ -85,8 +92,8 @@ export function NewsIntro({ onDone }: Props) {
     const w = frameRef.current?.contentWindow
     if (!w) return
     w.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*")
+    send("mute") // muted autoplay is always allowed; unmuting without a tap would make browsers pause it
     send("playVideo")
-    send("unMute") // browsers allow this only when the user has already interacted
   }
 
 
