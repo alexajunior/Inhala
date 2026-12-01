@@ -66,6 +66,21 @@ export function AlertsScreen({ city, alerts, profile, onToggleProfile, threshold
   const [notifyMsg, setNotifyMsg] = useState<string | null>(null)
   const [perm, setPerm] = useState<NotificationPermission | "unsupported">(() => (notificationsSupported() ? Notification.permission : "unsupported"))
 
+  const [testState, setTestState] = useState<"idle" | "sending" | "sent" | "failed">("idle")
+  const sendTest = async () => {
+    setTestState("sending")
+    const p = await requestNotifications()
+    setPerm(p)
+    if (p !== "granted") { setTestState("failed"); return }
+    const ok = await notify(
+      "Test notification · Inhala",
+      `Air in ${city.name} is ${getCategory(city.aqi).label.toLowerCase()} (AQI ${city.aqi}). Your notifications are working.`,
+      `aero-test-${Date.now()}`,
+    )
+    setTestState(ok ? "sent" : "failed")
+    window.setTimeout(() => setTestState("idle"), 4000)
+  }
+
   const allowNotifications = async () => {
     const p = await requestNotifications()
     setPerm(p)
@@ -178,15 +193,25 @@ export function AlertsScreen({ city, alerts, profile, onToggleProfile, threshold
       </header>
 
       {perm === "granted" ? (
-        <div className="flex items-center gap-3 rounded-[22px] bg-secondary p-3.5 ring-1 ring-border" data-oid="0631544950">
+        <div className="flex flex-wrap items-center gap-3 rounded-[22px] bg-secondary p-3.5 ring-1 ring-border" data-oid="0631544950">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground" data-oid="c7fdd38d34"><Check className="size-5" data-oid="da96cfad6e" /></span>
           <div className="min-w-0 flex-1" data-oid="318419c026">
             <h2 className="text-sm font-bold" data-oid="4b3dec00a9">Notifications allowed</h2>
             <p className="text-xs text-muted-foreground" data-oid="8a2abaca70">Alerts you switch on below will appear on this device.</p>
           </div>
+          <button
+            type="button"
+            onClick={sendTest}
+            disabled={testState === "sending"}
+            data-state={testState}
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-primary py-3 text-sm font-bold text-primary-foreground active:scale-95 disabled:opacity-70 data-[state=failed]:bg-destructive data-[state=sent]:bg-success" data-oid="ffcf1b022a" data-oid-text-editable="false"
+          >
+            <BellRing className="size-4" data-oid="7d68317e46" />
+            {testState === "sending" ? "Sending…" : testState === "sent" ? "Sent — check your notifications" : testState === "failed" ? "Couldn't send — check device settings" : "Send test notification"}
+          </button>
         </div>
       ) : (
-        <div className="relative overflow-hidden rounded-[24px] bg-foreground p-4 text-background" data-oid="0b4dbce0c3" data-oid-text-editable="false" data-oid-text-source="element:div|element:div|expression:b3feeda056bf|expression:e8d51c877b95">
+        <div className="relative overflow-hidden rounded-[24px] bg-foreground p-4 text-background" data-oid="0b4dbce0c3" data-oid-text-editable="false" data-oid-text-source="element:div|element:div|expression:d9f8c670324e|expression:e8d51c877b95">
           <div className="pointer-events-none absolute -right-10 -top-12 size-40 rounded-full bg-accent/30 blur-2xl" data-oid="17c638da59" />
           <div className="relative flex items-start gap-3" data-oid="969dc7fbce">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-accent text-accent-foreground" data-oid="4c269e6467">
@@ -210,7 +235,7 @@ export function AlertsScreen({ city, alerts, profile, onToggleProfile, threshold
             </a>
           )}
           {!isEmbedded() && perm !== "unsupported" && (
-            <button type="button" onClick={allowNotifications} className="relative mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-accent py-3 text-sm font-bold text-accent-foreground active:scale-95" data-oid="7d68317e46" data-oid-text-editable="false">
+            <button type="button" onClick={allowNotifications} className="relative mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-accent py-3 text-sm font-bold text-accent-foreground active:scale-95" data-oid="c41e39d92f" data-oid-text-editable="false">
               <BellRing className="size-4" data-oid="468f68db13" />
               {perm === "denied" ? "Try again" : "Allow notifications"}
             </button>
