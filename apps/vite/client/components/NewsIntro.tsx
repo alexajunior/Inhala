@@ -13,7 +13,7 @@ export function NewsIntro({ onDone }: Props) {
   const elapsedRef = useRef(0)
   elapsedRef.current = elapsed
   const [muted, setMuted] = useState(true)
-  const [soundStart, setSoundStart] = useState<number | null>(null)
+  const [soundStart] = useState<number | null>(null)
   const mutedRef = useRef(true)
   const confirmedSound = useRef(false)
   mutedRef.current = muted
@@ -66,7 +66,9 @@ export function NewsIntro({ onDone }: Props) {
       send("unMute")
       send("setVolume", [100])
       send("playVideo")
+      setMuted(false)
       window.setTimeout(() => send("playVideo"), 300)
+      window.setTimeout(() => send("playVideo"), 900)
     }, 0)
     window.addEventListener("blur", onBlur)
     return () => {
@@ -91,22 +93,10 @@ export function NewsIntro({ onDone }: Props) {
   }, [phase])
 
   const toggleSound = () => {
-    if (!mutedRef.current) {
-      send("mute")
-      setMuted(true)
-      return
-    }
-    send("unMute")
-    send("setVolume", [100])
-    send("playVideo")
-    setMuted(false)
-    // If the player stayed silent, reload it with sound from the same moment (allowed right after this tap).
-    window.setTimeout(() => {
-      if (!confirmedSound.current && soundStart == null) {
-        playing.current = false
-        setSoundStart(Math.floor(elapsedRef.current))
-      }
-    }, 700)
+    // Only reachable while sound is ON (when muted, taps pass straight through to YouTube's player).
+    send("mute")
+    setMuted(true)
+    confirmedSound.current = false
   }
 
   const onFrameLoad = () => {
@@ -160,7 +150,8 @@ export function NewsIntro({ onDone }: Props) {
             title="Air pollution — BBC News"
             allow="autoplay; encrypted-media"
             tabIndex={-1}
-            className="pointer-events-none absolute inset-0 size-full border-0" data-oid="74ba689d5a"
+            data-muted={muted}
+            className="absolute inset-0 size-full border-0 data-[muted=false]:pointer-events-none" data-oid="74ba689d5a"
           />
           <div className="pointer-events-none absolute inset-x-0 top-0 flex h-14 items-center gap-2 bg-black px-3" data-oid="534f1f0b0b">
             <span className="flex items-center gap-1.5 rounded bg-[#B80000] px-1.5 py-0.5" data-oid="62c7ef641b">
@@ -175,7 +166,7 @@ export function NewsIntro({ onDone }: Props) {
             onClick={toggleSound}
             aria-label={muted ? "Turn sound on" : "Mute"}
             aria-pressed={!muted}
-            className="absolute bottom-3 right-3 flex size-12 items-center justify-center rounded-full bg-black/60 text-white ring-1 ring-white/30 backdrop-blur-md active:scale-90 aria-pressed:bg-white aria-pressed:text-black" data-oid="40f8717db9"
+            className="absolute bottom-3 right-3 flex size-12 items-center justify-center rounded-full bg-black/60 text-white ring-1 ring-white/30 backdrop-blur-md active:scale-90 aria-pressed:bg-white aria-pressed:text-black aria-[pressed=false]:pointer-events-none" data-oid="40f8717db9"
           >
             {muted ? <VolumeX className="size-6" data-oid="a54bb61c61" /> : <Volume2 className="size-6" data-oid="c88e6e7453" />}
           </button>
