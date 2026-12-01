@@ -162,12 +162,20 @@ export function NewsIntro({ onDone }: Props) {
             tabIndex={-1}
             className="pointer-events-none absolute inset-0 size-full border-0" data-oid="74ba689d5a"
           />
+          <div className="pointer-events-none absolute inset-x-0 top-0 flex h-14 items-center gap-2 bg-black px-3" data-oid="534f1f0b0b">
+            <span className="flex items-center gap-1.5 rounded bg-[#B80000] px-1.5 py-0.5" data-oid="62c7ef641b">
+              <span className="live-dot size-1.5 rounded-full bg-white" data-oid="4cc113d986" />
+              <span className="font-mono text-[10px] font-bold tracking-[0.15em]" data-oid="96e97f0aa9">LIVE</span>
+            </span>
+            <span className="text-sm font-bold" data-oid="fc372baa9d">Air pollution</span>
+            <span className="text-xs text-white/60" data-oid="ea7d268b45">· BBC News</span>
+          </div>
           <button
             type="button"
             onClick={toggleSound}
             aria-label={muted ? "Turn sound on" : "Mute"}
             aria-pressed={!muted}
-            className="absolute bottom-3 right-3 flex size-12 items-center justify-center rounded-full bg-black/60 text-white ring-1 ring-white/30 backdrop-blur-md active:scale-90 aria-pressed:bg-white aria-pressed:text-black" data-oid="534f1f0b0b"
+            className="absolute bottom-3 right-3 flex size-12 items-center justify-center rounded-full bg-black/60 text-white ring-1 ring-white/30 backdrop-blur-md active:scale-90 aria-pressed:bg-white aria-pressed:text-black" data-oid="40f8717db9"
           >
             {muted ? <VolumeX className="size-6" data-oid="a54bb61c61" /> : <Volume2 className="size-6" data-oid="c88e6e7453" />}
           </button>
