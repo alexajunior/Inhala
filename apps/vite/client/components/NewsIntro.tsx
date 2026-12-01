@@ -142,7 +142,6 @@ export function NewsIntro({ onDone }: Props) {
           <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-accent" data-oid="31d2e13d78">{s.tag}</p>
           <h1 className="mt-2 font-display text-[64px] font-extrabold leading-[0.95] tracking-tight" data-oid="c5b8a36500">{s.stat}</h1>
           <p className="mt-4 max-w-[340px] text-lg leading-7 text-white/90" data-oid="810ded45b3">{s.text}</p>
-          <p className="mt-6 font-mono text-[10px] text-white/45" data-oid="f4cea88e83">Source: World Health Organization</p>
         </div>
       </div>
     </div>
