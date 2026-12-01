@@ -54,8 +54,18 @@ export function NewsIntro({ onDone }: Props) {
       send("playVideo")
     }, 800)
     const fallback = window.setTimeout(beginCountdown, 5000)
+    // With controls hidden, a tap on the video gives the player permission for sound: unmute and keep playing.
+    const onBlur = () => window.setTimeout(() => {
+      if (document.activeElement !== frameRef.current) return
+      send("unMute")
+      send("setVolume", [100])
+      send("playVideo")
+      window.setTimeout(() => send("playVideo"), 300)
+    }, 0)
+    window.addEventListener("blur", onBlur)
     return () => {
       window.removeEventListener("message", onMsg)
+      window.removeEventListener("blur", onBlur)
       window.clearTimeout(soundCheck)
       window.clearTimeout(fallback)
       window.clearInterval(kick)
@@ -120,10 +130,9 @@ export function NewsIntro({ onDone }: Props) {
           <iframe
             ref={frameRef}
             onLoad={onFrameLoad}
-            src={`https://www.youtube.com/embed/${VIDEO_ID}?autoplay=1&playsinline=1&rel=0&controls=1&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`}
+            src={`https://www.youtube.com/embed/${VIDEO_ID}?autoplay=1&playsinline=1&rel=0&controls=0&disablekb=1&fs=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`}
             title="Air pollution — BBC News"
-            allow="autoplay; encrypted-media; picture-in-picture"
-            allowFullScreen
+            allow="autoplay; encrypted-media"
             className="absolute inset-0 size-full border-0" data-oid="74ba689d5a"
           />
         </div>
