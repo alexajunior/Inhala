@@ -45,6 +45,7 @@ export function MapScreen({ data, onOpenLocation }: Props) {
   const [grid, setGrid] = useState<GridPoint[]>([])
   const [loading, setLoading] = useState(true)
   const [selected, setSelected] = useState<number | null>(null)
+  const [creditOpen, setCreditOpen] = useState(false)
 
   const boxRef = useRef<HTMLDivElement>(null)
   const heatRef = useRef<HTMLCanvasElement>(null)
@@ -277,7 +278,7 @@ export function MapScreen({ data, onOpenLocation }: Props) {
         onPointerUp={onUp}
         onPointerCancel={onUp}
         onWheel={onWheel}
-        className="relative h-[calc(100vh-110px)] min-h-[560px] w-full cursor-grab touch-none select-none overflow-hidden bg-[#F2EFE9] active:cursor-grabbing" data-oid="3d5621eda4" data-oid-text-editable="false" data-oid-text-source="expression:e9b33a9fe72d|element:canvas|element:canvas|expression:1c3b20b35a93|expression:08e878f19959|element:div|element:div|element:div|element:p|element:div"
+        className="relative h-[calc(100vh-110px)] min-h-[560px] w-full cursor-grab touch-none select-none overflow-hidden bg-[#F2EFE9] active:cursor-grabbing" data-oid="3d5621eda4" data-oid-text-editable="false" data-oid-text-source="expression:e9b33a9fe72d|element:canvas|element:canvas|expression:1c3b20b35a93|expression:08e878f19959|element:div|element:div|element:div|element:button|element:div"
       >
         {tiles.map((t, index) => (
           <img
@@ -355,7 +356,9 @@ export function MapScreen({ data, onOpenLocation }: Props) {
           </button>
         </div>
 
-        <p className="pointer-events-none absolute bottom-[150px] left-2 rounded bg-white/75 px-1 text-[9px] text-[#5F6368]" data-oid="bf3bcbe21c">© OpenStreetMap contributors · Open-Meteo</p>
+        <button type="button" onClick={() => setCreditOpen(!creditOpen)} aria-label="Map credits" aria-expanded={creditOpen} className="absolute bottom-[150px] left-2 flex h-5 items-center rounded-full bg-white/80 px-1.5 text-[9px] font-semibold text-[#5F6368] shadow-sm" data-oid="66264ef7be">
+          {creditOpen ? "© OpenStreetMap contributors" : "ⓘ"}
+        </button>
 
         <div className="absolute inset-x-0 bottom-0 rounded-t-[24px] bg-white px-4 pb-4 pt-2 shadow-[0_-2px_10px_rgba(0,0,0,0.15)]" data-oid="47bfb60e2f" data-oid-text-editable="false" data-oid-text-source="element:span|expression:69e4989c2e7a">
           <span className="mx-auto block h-1 w-9 rounded-full bg-[#DADCE0]" data-oid="064a26501e" />
