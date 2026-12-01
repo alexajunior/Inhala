@@ -1,8 +1,8 @@
-import { AlertTriangle, Bluetooth, Cpu, Fan, Plus, Watch } from "lucide-react"
+import { AlertTriangle, BellOff, BellRing, Bluetooth, Check, Cpu, Fan, Plus, Watch } from "lucide-react"
 import { AddDeviceSheet, DEVICE_ICON, DEVICE_STATUS, type AddedDevice } from "./AddDeviceSheet"
 import { useEffect, useRef, useState } from "react"
 import { LogoMark } from "./Logo"
-import { notify, requestNotifications } from "../lib/notify"
+import { notificationsSupported, notify, requestNotifications } from "../lib/notify"
 import { getCategory, hourLabels, PROFILE_OPTIONS } from "../lib/aqi"
 import type { LiveAir } from "../lib/live"
 
@@ -64,6 +64,16 @@ export function AlertsScreen({ city, alerts, profile, onToggleProfile, threshold
   const [spikes, setSpikes] = useState(() => localStorage.getItem("aero-n-spikes") === "1")
   const [weekly, setWeekly] = useState(() => localStorage.getItem("aero-n-weekly") === "1")
   const [notifyMsg, setNotifyMsg] = useState<string | null>(null)
+  const [perm, setPerm] = useState<NotificationPermission | "unsupported">(() => (notificationsSupported() ? Notification.permission : "unsupported"))
+
+  const allowNotifications = async () => {
+    const p = await requestNotifications()
+    setPerm(p)
+    if (p === "granted") {
+      setNotifyMsg(null)
+      alertSet("Notifications are on", `AeroHealth will alert you about the air in ${city.name}.`, "aero-welcome")
+    }
+  }
   const [banner, setBanner] = useState<{ id: number; title: string; body: string } | null>(null)
 
   /** Device-style banner + a real system notification when the browser allows it. */
@@ -101,6 +111,7 @@ export function AlertsScreen({ city, alerts, profile, onToggleProfile, threshold
       return
     }
     const perm = await requestNotifications()
+    setPerm(perm)
     if (perm !== "granted") {
       setBanner({ id: Date.now(), title: "Allow notifications", body: `Turn on notifications for AeroHealth so ${label.toLowerCase()} can reach your device.` })
       setNotifyMsg(perm === "unsupported"
@@ -167,6 +178,41 @@ export function AlertsScreen({ city, alerts, profile, onToggleProfile, threshold
         <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground" data-oid="fbce431e15" data-oid-text-editable="false" data-oid-text-source="text|expression:19a915dc9eac">Live alerts · {city.name}</p>
         <h1 className="font-display text-4xl font-extrabold tracking-tight" data-oid="5d9416749c">Alerts</h1>
       </header>
+
+      {perm === "granted" ? (
+        <div className="flex items-center gap-3 rounded-[22px] bg-secondary p-3.5 ring-1 ring-border" data-oid="0631544950">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground" data-oid="c7fdd38d34"><Check className="size-5" data-oid="da96cfad6e" /></span>
+          <div className="min-w-0 flex-1" data-oid="318419c026">
+            <h2 className="text-sm font-bold" data-oid="4b3dec00a9">Notifications allowed</h2>
+            <p className="text-xs text-muted-foreground" data-oid="8a2abaca70">Alerts you switch on below will appear on this device.</p>
+          </div>
+        </div>
+      ) : (
+        <div className="relative overflow-hidden rounded-[24px] bg-foreground p-4 text-background" data-oid="0b4dbce0c3" data-oid-text-editable="false" data-oid-text-source="element:div|element:div|expression:38baaf20129a">
+          <div className="pointer-events-none absolute -right-10 -top-12 size-40 rounded-full bg-accent/30 blur-2xl" data-oid="17c638da59" />
+          <div className="relative flex items-start gap-3" data-oid="969dc7fbce">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-accent text-accent-foreground" data-oid="4c269e6467">
+              {perm === "denied" ? <BellOff className="size-5" data-oid="9462a37cfd" /> : <BellRing className="size-5" data-oid="5e9690b32b" />}
+            </span>
+            <div className="min-w-0" data-oid="272c18f000">
+              <h2 className="font-display text-base font-bold" data-oid="ad5d2f4016">{perm === "denied" ? "Notifications are blocked" : "Get alerts on your device"}</h2>
+              <p className="mt-0.5 text-xs leading-5 text-background/70" data-oid="d068e5a604">
+                {perm === "unsupported"
+                  ? "On iPhone, tap Share › Add to Home Screen, open AeroHealth from there, then allow notifications."
+                  : perm === "denied"
+                    ? "Open your browser's site settings for AeroHealth, set Notifications to Allow, then tap the button again."
+                    : "Allow notifications so unsafe-air warnings and your morning briefing pop up on your phone."}
+              </p>
+            </div>
+          </div>
+          {perm !== "unsupported" && (
+            <button type="button" onClick={allowNotifications} className="relative mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-accent py-3 text-sm font-bold text-accent-foreground active:scale-95" data-oid="7d68317e46" data-oid-text-editable="false">
+              <BellRing className="size-4" data-oid="468f68db13" />
+              {perm === "denied" ? "Try again" : "Allow notifications"}
+            </button>
+          )}
+        </div>
+      )}
 
       <section className="flex flex-col gap-2" data-oid="d915bb0558" data-oid-text-editable="false" data-oid-text-source="expression:b020c034b12c|expression:226b11ffd5cd">
         {alerts.length === 0 && (
