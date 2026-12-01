@@ -19,7 +19,7 @@ export function WhoFactsSlider() {
   }, [i])
 
   return (
-    <section className="relative h-60 overflow-hidden rounded-[32px] bg-secondary" aria-roledescription="carousel" aria-label="WHO facts" data-oid="d28e0e59d0" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-text-editable="false" data-oid-text-source="expression:fc7562b4f9cf|element:div|element:div|element:div">
+    <section className="relative h-60 overflow-hidden rounded-[32px] bg-secondary" aria-roledescription="carousel" aria-label="WHO facts" data-oid="d28e0e59d0" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-text-editable="false" data-oid-text-source="expression:337dfb307d38|element:div|element:div|element:div">
       {FACTS.map((f, index) => (
         <img
           key={f.img}

@@ -46,6 +46,10 @@ export function MapScreen({ data, onOpenLocation }: Props) {
   const [loading, setLoading] = useState(true)
   const [selected, setSelected] = useState<number | null>(null)
   const [creditOpen, setCreditOpen] = useState(false)
+  const zRef = useRef(z)
+  const centerRef = useRef(center)
+  zRef.current = z
+  centerRef.current = center
 
   const boxRef = useRef<HTMLDivElement>(null)
   const heatRef = useRef<HTMLCanvasElement>(null)
@@ -195,12 +199,18 @@ export function MapScreen({ data, onOpenLocation }: Props) {
     return () => cancelAnimationFrame(raf)
   }, [gridPx, windOn, size.w, size.h])
 
-  const zoomTo = (nz: number) => {
-    const clamped = Math.max(4, Math.min(17, nz))
-    if (clamped === z) return
-    const ll = fromTile(center.x, center.y, z)
-    setCenter(toTile(ll.lat, ll.lon, clamped))
-    setZ(clamped)
+  const zoomBy = (delta: number) => {
+    const cur = zRef.current
+    const nz = Math.max(4, Math.min(17, cur + delta))
+    if (nz === cur) return
+    const c = centerRef.current
+    const ll = fromTile(c.x, c.y, cur)
+    const nc = toTile(ll.lat, ll.lon, nz)
+    zRef.current = nz
+    centerRef.current = nc
+    setSelected(null)
+    setCenter(nc)
+    setZ(nz)
   }
   const recenter = () => setCenter(toTile(data.lat, data.lon, z))
 
@@ -221,8 +231,8 @@ export function MapScreen({ data, onOpenLocation }: Props) {
       const [a, b] = [...pointers.current.values()]
       const dist = Math.hypot(a.x - b.x, a.y - b.y)
       const ratio = dist / pinch.current.dist
-      if (ratio > 1.35) { zoomTo(z + 1); pinch.current = { dist } }
-      else if (ratio < 0.74) { zoomTo(z - 1); pinch.current = { dist } }
+      if (ratio > 1.35) { zoomBy(1); pinch.current = { dist } }
+      else if (ratio < 0.74) { zoomBy(-1); pinch.current = { dist } }
       return
     }
     const d = drag.current
@@ -242,13 +252,13 @@ export function MapScreen({ data, onOpenLocation }: Props) {
     drag.current = null
     if (d && !d.moved && e.target === e.currentTarget) {
       const now = Date.now()
-      if (now - lastTap.current < 300) zoomTo(z + 1)
+      if (now - lastTap.current < 300) zoomBy(1)
       lastTap.current = now
     }
   }
   const onWheel = (e: WheelEvent<HTMLDivElement>) => {
     if (Math.abs(e.deltaY) < 20) return
-    zoomTo(z + (e.deltaY < 0 ? 1 : -1))
+    zoomBy(e.deltaY < 0 ? 1 : -1)
   }
 
   const n = 2 ** z
@@ -323,7 +333,7 @@ export function MapScreen({ data, onOpenLocation }: Props) {
           <span className="absolute left-1/2 top-[-38px] -translate-x-1/2 whitespace-nowrap rounded-full border-2 border-white px-2 py-0.5 text-xs font-bold text-white shadow-md" style={{ backgroundColor: meCat.color }} data-oid="3cf5876649" data-oid-text-editable="false" data-oid-text-source="text|expression:093b6c76cd49" data-oid-style-dynamic="backgroundColor">You · {data.aqi}</span>
         </div>
 
-        <div className="absolute inset-x-3 top-14 flex flex-col gap-2" data-oid="d34fc32675">
+        <div onPointerDown={(e) => e.stopPropagation()} className="absolute inset-x-3 top-14 z-20 flex flex-col gap-2" data-oid="d34fc32675">
           <button type="button" onClick={onOpenLocation} className="flex h-12 w-full items-center gap-3 rounded-full bg-white px-4 text-left shadow-[0_2px_6px_rgba(0,0,0,0.25)] active:bg-[#F1F3F4]" data-oid="fc273f8869">
             <Search className="size-5 text-[#5F6368]" data-oid="3979610864" />
             <span className="flex-1 truncate text-[15px] text-[#5F6368]" data-oid="ef17e8b05e">Search air quality anywhere</span>
@@ -345,11 +355,11 @@ export function MapScreen({ data, onOpenLocation }: Props) {
           </div>
         </div>
 
-        <div className="absolute bottom-44 right-3 flex flex-col gap-3" data-oid="201ee2acd7">
+        <div onPointerDown={(e) => e.stopPropagation()} className="absolute bottom-44 right-3 z-20 flex flex-col gap-3" data-oid="201ee2acd7">
           <div className="flex flex-col overflow-hidden rounded-lg bg-white shadow-[0_2px_6px_rgba(0,0,0,0.25)]" data-oid="f00e5f4471">
-            <button type="button" onClick={() => zoomTo(z + 1)} aria-label="Zoom in" className="flex size-10 items-center justify-center text-[#5F6368] active:bg-[#F1F3F4]" data-oid="a6fae69936"><Plus className="size-5" data-oid="a793902c0f" /></button>
+            <button type="button" onClick={() => zoomBy(1)} aria-label="Zoom in" className="flex size-10 items-center justify-center text-[#5F6368] active:bg-[#F1F3F4]" data-oid="a6fae69936"><Plus className="size-5" data-oid="a793902c0f" /></button>
             <span className="mx-2 h-px bg-[#E8EAED]" data-oid="38474ee1a9" />
-            <button type="button" onClick={() => zoomTo(z - 1)} aria-label="Zoom out" className="flex size-10 items-center justify-center text-[#5F6368] active:bg-[#F1F3F4]" data-oid="c85f39643c"><Minus className="size-5" data-oid="005bfd60ea" /></button>
+            <button type="button" onClick={() => zoomBy(-1)} aria-label="Zoom out" className="flex size-10 items-center justify-center text-[#5F6368] active:bg-[#F1F3F4]" data-oid="c85f39643c"><Minus className="size-5" data-oid="005bfd60ea" /></button>
           </div>
           <button type="button" onClick={recenter} aria-label="Show my location" className="flex size-12 items-center justify-center rounded-full bg-white text-[#1A73E8] shadow-[0_2px_6px_rgba(0,0,0,0.3)] active:bg-[#F1F3F4]" data-oid="e3d3cb402a">
             <LocateFixed className="size-5" data-oid="c48ea90827" />
@@ -360,7 +370,7 @@ export function MapScreen({ data, onOpenLocation }: Props) {
           {creditOpen ? "© OpenStreetMap contributors" : "ⓘ"}
         </button>
 
-        <div className="absolute inset-x-0 bottom-0 rounded-t-[24px] bg-white px-4 pb-4 pt-2 shadow-[0_-2px_10px_rgba(0,0,0,0.15)]" data-oid="47bfb60e2f" data-oid-text-editable="false" data-oid-text-source="element:span|expression:69e4989c2e7a">
+        <div onPointerDown={(e) => e.stopPropagation()} className="absolute inset-x-0 bottom-0 z-20 rounded-t-[24px] bg-white px-4 pb-4 pt-2 shadow-[0_-2px_10px_rgba(0,0,0,0.15)]" data-oid="47bfb60e2f" data-oid-text-editable="false" data-oid-text-source="element:span|expression:69e4989c2e7a">
           <span className="mx-auto block h-1 w-9 rounded-full bg-[#DADCE0]" data-oid="064a26501e" />
           {active ? (
             <div className="mt-3 flex items-center gap-3" data-oid="50902aca96">
