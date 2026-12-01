@@ -13,19 +13,14 @@ export function NewsIntro({ onDone }: Props) {
   const [started, setStarted] = useState(false)
   const [muted, setMuted] = useState(true)
   const [brandLeft, setBrandLeft] = useState(BRAND_SECONDS)
-  const [meta, setMeta] = useState<{ title: string; author: string }>({ title: "Air pollution and your health", author: "BBC News" })
+  const [meta] = useState<{ title: string; author: string }>({ title: "Air pollution", author: "BBC News" })
   const frameRef = useRef<HTMLIFrameElement>(null)
   const timer = useRef<number | null>(null)
   const startAt = useRef(0)
+  const playing = useRef(false)
+  const soundBlocked = useRef(false)
   const doneRef = useRef(onDone)
   doneRef.current = onDone
-
-  useEffect(() => {
-    fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${VIDEO_ID}`)
-      .then((r) => r.json())
-      .then((j) => { if (j?.title) setMeta({ title: j.title, author: j.author_name || "BBC News" }) })
-      .catch(() => {})
-  }, [])
 
   const stopTimer = () => { if (timer.current) window.clearInterval(timer.current); timer.current = null }
   useEffect(() => () => stopTimer(), [])
@@ -53,25 +48,30 @@ export function NewsIntro({ onDone }: Props) {
       try {
         const d = JSON.parse(e.data)
         const info = d?.info
-        if (info?.playerState === 1 || (d?.event === "onStateChange" && info === 1)) beginCountdown()
+        if (info?.playerState === 1 || (d?.event === "onStateChange" && info === 1)) { playing.current = true; beginCountdown() }
         if (typeof info?.muted === "boolean") setMuted(info.muted)
       } catch { /* ignore */ }
     }
     window.addEventListener("message", onMsg)
     const fallback = window.setTimeout(beginCountdown, 4000)
-    // Keep nudging the player until it is actually playing.
+    // Try to play WITH sound first; if the browser blocks it, fall back to muted so it still plays.
+    const soundCheck = window.setTimeout(() => {
+      if (!playing.current) { soundBlocked.current = true; send("mute"); send("playVideo") }
+    }, 1500)
     const kick = window.setInterval(() => {
+      if (playing.current) return
       frameRef.current?.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*")
-      send("mute")
+      if (soundBlocked.current) send("mute")
       send("playVideo")
     }, 700)
     // Any first touch on the page turns the sound on.
-    const unlock = () => { send("unMute"); send("playVideo") }
+    const unlock = () => { soundBlocked.current = false; send("unMute"); send("playVideo") }
     window.addEventListener("pointerdown", unlock, { once: true })
     return () => {
       window.removeEventListener("message", onMsg)
       window.removeEventListener("pointerdown", unlock)
       window.clearTimeout(fallback)
+      window.clearTimeout(soundCheck)
       window.clearInterval(kick)
     }
   }, [phase])
@@ -92,8 +92,8 @@ export function NewsIntro({ onDone }: Props) {
     const w = frameRef.current?.contentWindow
     if (!w) return
     w.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*")
-    send("mute") // muted autoplay is always allowed; unmuting without a tap would make browsers pause it
     send("playVideo")
+    send("unMute")
   }
 
 
@@ -158,7 +158,7 @@ export function NewsIntro({ onDone }: Props) {
             <iframe
               ref={frameRef}
               onLoad={onFrameLoad}
-              src={`https://www.youtube.com/embed/${VIDEO_ID}?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&cc_load_policy=0&showinfo=0&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`}
+              src={`https://www.youtube.com/embed/${VIDEO_ID}?autoplay=1&mute=0&playsinline=1&rel=0&modestbranding=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&cc_load_policy=0&showinfo=0&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`}
               title={meta.title}
               allow="autoplay; encrypted-media; picture-in-picture"
               tabIndex={-1}

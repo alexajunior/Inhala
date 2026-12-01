@@ -25,6 +25,8 @@ export default function Index() {
   const hasData = useRef(false)
   const gpsOk = useRef(false)
   const approxPending = useRef(false)
+  const permState = useRef<PermissionState | null>(null)
+  const lastDenied = useRef(false)
 
   const loadAt = useCallback(async (lat: number, lon: number, place: { name: string; region: string; country: string }, source: Source, accuracy?: number) => {
     const id = ++req.current
@@ -74,6 +76,7 @@ export default function Index() {
     } catch (err) {
       gpsOk.current = false
       const code = (err as GeolocationPositionError)?.code
+      lastDenied.current = code === 1
       setLocState(code === 1 ? "denied" : "off")
       setRefreshing(false)
       loadApprox()
@@ -87,7 +90,8 @@ export default function Index() {
     let status: PermissionStatus | null = null
     navigator.permissions?.query({ name: "geolocation" as PermissionName }).then((s) => {
       status = s
-      s.onchange = () => { if (s.state === "granted") locateDevice() }
+      permState.current = s.state
+      s.onchange = () => { permState.current = s.state; if (s.state === "granted") locateDevice() }
     }).catch(() => {})
     return () => { if (status) status.onchange = null }
   }, [phase, locateDevice])
@@ -104,6 +108,17 @@ export default function Index() {
   }, [data, loadAt])
 
   useEffect(() => { window.scrollTo({ top: 0 }) }, [tab])
+
+  // "Turn on location" — asks the device directly. If the browser blocks the prompt inside an
+  // embedded preview, open the app in its own tab where the device permission dialog can appear.
+  const enableLocation = () => {
+    const embedded = window.self !== window.top
+    if (embedded && (lastDenied.current || permState.current === "denied")) {
+      window.open(window.location.href, "_blank", "noopener")
+      return
+    }
+    locateDevice()
+  }
 
   const refresh = () => {
     if (!data) return
@@ -132,7 +147,7 @@ export default function Index() {
         <div className="grain absolute inset-0" data-oid="5b4bde366e" />
       </div>
 
-      <div key={tab} className="relative mx-auto w-full max-w-[430px] animate-fade-in pb-36 pt-14" data-oid="bd0b6d4297" data-oid-text-editable="false" data-oid-text-source="expression:d41a6c7e149c|expression:000b5e5e283f|expression:e7191c590c51|expression:c5e6b71a49b8|expression:e8bb1c2bdcd5">
+      <div key={tab} className="relative mx-auto w-full max-w-[430px] animate-fade-in pb-36 pt-14" data-oid="bd0b6d4297" data-oid-text-editable="false" data-oid-text-source="expression:0a4600a464ed|expression:000b5e5e283f|expression:e7191c590c51|expression:c5e6b71a49b8|expression:e8bb1c2bdcd5">
         {(tab === "home" || !data) && (
           <HomeScreen
             data={data}
@@ -142,7 +157,7 @@ export default function Index() {
             refreshing={refreshing}
             unread={alerts.length}
             onOpenLocation={() => setSheet(true)}
-            onEnableLocation={locateDevice}
+            onEnableLocation={enableLocation}
             onOpenAlerts={() => setTab("alerts")}
             onRefresh={refresh}
           />
