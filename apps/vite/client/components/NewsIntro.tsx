@@ -185,9 +185,9 @@ export function NewsIntro({ onDone }: Props) {
 
         <div data-oid="432d55ab09">
           <div className="flex justify-between font-mono text-[11px] text-white/60" data-oid="f69a42da76">
-            <span className="flex items-center gap-1.5" data-oid="a2008ab1de" data-oid-text-editable="false" data-oid-text-source="expression:fefa1b1cd0b1|expression:7e178beedf20">
+            <span className="flex items-center gap-1.5" data-oid="a2008ab1de" data-oid-text-editable="false" data-oid-text-source="expression:fefa1b1cd0b1|expression:eac7fdcbcb0c">
               {muted ? <VolumeX className="size-3.5" data-oid="c0c2f1b610" /> : <Volume2 className="size-3.5" data-oid="eb3d4d789e" />}
-              {!started ? "Starting video…" : muted ? "Playing muted" : "Playing with sound"}
+              {!started ? "Starting video…" : "Playing"}
             </span>
             <span data-oid="48d1252126" data-oid-text-editable="false" data-oid-text-source="expression:9dd12e7fac26|text">{Math.max(0, Math.ceil(DURATION - elapsed))}s</span>
           </div>
