@@ -1,6 +1,7 @@
 import { AlertTriangle, Bluetooth, Cpu, Fan, Plus, Watch } from "lucide-react"
 import { AddDeviceSheet, DEVICE_ICON, DEVICE_STATUS, type AddedDevice } from "./AddDeviceSheet"
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { notify, requestNotifications } from "../lib/notify"
 import { getCategory, hourLabels, PROFILE_OPTIONS } from "../lib/aqi"
 import type { LiveAir } from "../lib/live"
 
@@ -57,9 +58,50 @@ function Switch({ on, onChange, label }: { on: boolean; onChange: () => void; la
 }
 
 export function AlertsScreen({ city, alerts, profile, onToggleProfile, threshold, onThreshold }: Props) {
-  const [briefing, setBriefing] = useState(true)
-  const [spikes, setSpikes] = useState(true)
-  const [weekly, setWeekly] = useState(false)
+  // All alerts start OFF — the user opts in, which triggers the device's notification permission.
+  const [briefing, setBriefing] = useState(() => localStorage.getItem("aero-n-briefing") === "1")
+  const [spikes, setSpikes] = useState(() => localStorage.getItem("aero-n-spikes") === "1")
+  const [weekly, setWeekly] = useState(() => localStorage.getItem("aero-n-weekly") === "1")
+  const [notifyMsg, setNotifyMsg] = useState<string | null>(null)
+
+  const toggleNotify = async (key: "briefing" | "spikes" | "weekly", on: boolean, set: (v: boolean) => void, label: string) => {
+    if (on) {
+      set(false)
+      localStorage.setItem(`aero-n-${key}`, "0")
+      return
+    }
+    const perm = await requestNotifications()
+    if (perm !== "granted") {
+      setNotifyMsg(perm === "unsupported"
+        ? "This browser can't show notifications. On iPhone, add AeroHealth to your Home Screen first (Share › Add to Home Screen)."
+        : "Notifications are blocked. Allow them for this site in your browser settings, then switch this on again.")
+      return
+    }
+    set(true)
+    localStorage.setItem(`aero-n-${key}`, "1")
+    setNotifyMsg(null)
+    notify("AeroHealth", `${label} is on for ${city.name}. Air right now: AQI ${city.aqi} (${getCategory(city.aqi).label}).`, `aero-${key}`)
+  }
+
+  // Unsafe-air alerts: push the most important live alert once per place.
+  useEffect(() => {
+    if (!spikes || typeof Notification === "undefined" || Notification.permission !== "granted") return
+    const top = alerts.find((a) => a.id !== "good")
+    if (!top) return
+    const key = `aero-sent-${city.id}-${top.id}`
+    if (sessionStorage.getItem(key)) return
+    sessionStorage.setItem(key, "1")
+    notify(`⚠ ${top.title}`, top.detail, key)
+  }, [spikes, alerts, city.id])
+
+  // Morning briefing: first open after 7 am each day.
+  useEffect(() => {
+    if (!briefing || typeof Notification === "undefined" || Notification.permission !== "granted") return
+    const today = new Date().toISOString().slice(0, 10)
+    if (new Date().getHours() < 7 || localStorage.getItem("aero-briefing-day") === today) return
+    localStorage.setItem("aero-briefing-day", today)
+    notify("Morning air briefing", `${city.name}: AQI ${city.aqi}, ${getCategory(city.aqi).label}. ${getCategory(city.aqi).advice}`, "aero-briefing")
+  }, [briefing, city.aqi, city.name])
   const [sensor, setSensor] = useState(true)
   const [purifier, setPurifier] = useState(true)
   const [wearable, setWearable] = useState(false)
@@ -74,7 +116,7 @@ export function AlertsScreen({ city, alerts, profile, onToggleProfile, threshold
   const tc = getCategory(threshold)
 
   return (
-    <div className="flex flex-col gap-5 px-5" data-oid="b33b888813" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
+    <div className="flex flex-col gap-5 px-5" data-oid="b33b888813" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-text-editable="false">
       <header data-oid="a503a562b7">
         <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground" data-oid="fbce431e15" data-oid-text-editable="false" data-oid-text-source="text|expression:19a915dc9eac">Live alerts · {city.name}</p>
         <h1 className="font-display text-4xl font-extrabold tracking-tight" data-oid="5d9416749c">Alerts</h1>
@@ -134,23 +176,27 @@ export function AlertsScreen({ city, alerts, profile, onToggleProfile, threshold
             <h3 className="text-sm font-semibold" data-oid="a1b1f083d8">Morning air briefing</h3>
             <p className="text-xs text-muted-foreground" data-oid="f806b0a622">Daily at 7:00 am</p>
           </div>
-          <Switch on={briefing} onChange={() => setBriefing(!briefing)} label="Morning air briefing" />
+          <Switch on={briefing} onChange={() => toggleNotify("briefing", briefing, setBriefing, "Morning air briefing")} label="Morning air briefing" />
         </div>
         <div className="flex items-center gap-3 border-t p-3" data-oid="c105711570">
           <div className="flex-1" data-oid="f7ccfa7c60">
             <h3 className="text-sm font-semibold" data-oid="3c336b64b9">Unsafe air spikes</h3>
             <p className="text-xs text-muted-foreground" data-oid="4d88020f80">When AQI crosses your limit</p>
           </div>
-          <Switch on={spikes} onChange={() => setSpikes(!spikes)} label="Unsafe air spikes" />
+          <Switch on={spikes} onChange={() => toggleNotify("spikes", spikes, setSpikes, "Unsafe air alerts")} label="Unsafe air spikes" />
         </div>
         <div className="flex items-center gap-3 border-t p-3" data-oid="9822c4e6a1">
           <div className="flex-1" data-oid="3b29a71239">
             <h3 className="text-sm font-semibold" data-oid="cb829aff2e">Weekly exposure report</h3>
             <p className="text-xs text-muted-foreground" data-oid="13be453223">Sundays</p>
           </div>
-          <Switch on={weekly} onChange={() => setWeekly(!weekly)} label="Weekly exposure report" />
+          <Switch on={weekly} onChange={() => toggleNotify("weekly", weekly, setWeekly, "Weekly exposure report")} label="Weekly exposure report" />
         </div>
       </section>
+
+      {notifyMsg && (
+        <p role="status" className="-mt-2 rounded-2xl bg-secondary p-3 text-xs leading-5 text-secondary-foreground" data-oid="d58834f10a">{notifyMsg}</p>
+      )}
 
       <section data-oid="d80bb1216c">
         <div className="flex items-center gap-2" data-oid="069f620a3a">
