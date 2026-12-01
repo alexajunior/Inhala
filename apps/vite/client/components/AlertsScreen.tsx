@@ -1,0 +1,159 @@
+import { AlertTriangle, Bluetooth, Cpu, Fan, Watch } from "lucide-react"
+import { useState } from "react"
+import { getCategory, hourLabels, PROFILE_OPTIONS, type City } from "../lib/aqi"
+
+export type ActiveAlert = { id: string; title: string; detail: string; aqi: number }
+
+type Props = {
+  city: City
+  alerts: ActiveAlert[]
+  profile: string[]
+  onToggleProfile: (p: string) => void
+  threshold: number
+  onThreshold: (v: number) => void
+}
+
+export function buildAlerts(city: City, threshold: number): ActiveAlert[] {
+  const hours = hourLabels(city.hourly.length)
+  const out: ActiveAlert[] = []
+  const peakIdx = city.hourly.reduce((b, v, i) => (v > city.hourly[b] ? i : b), 0)
+  if (city.hourly[peakIdx] >= threshold) {
+    out.push({ id: "peak", title: `Spike expected at ${hours[peakIdx]}`, detail: `AQI forecast to reach ${city.hourly[peakIdx]} in ${city.name}.`, aqi: city.hourly[peakIdx] })
+  }
+  city.zones.filter((z) => z.aqi >= threshold).slice(0, 2).forEach((z) => {
+    out.push({ id: z.name, title: `${z.name} above your limit`, detail: `${z.aqi} AQI · ${z.note}`, aqi: z.aqi })
+  })
+  return out
+}
+
+function Switch({ on, onChange, label }: { on: boolean; onChange: () => void; label: string }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={onChange} className="relative h-7 w-12 shrink-0 rounded-full bg-muted transition-colors aria-checked:bg-primary" data-oid="29c8030ed0" data-oid-instance-targetable="true" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+      <span className="absolute left-1 top-1 size-5 rounded-full bg-white shadow transition-transform" style={{ transform: on ? "translateX(20px)" : "none" }} data-oid="c221f30732" data-oid-instance-targetable="true" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-style-dynamic="transform" />
+    </button>
+  )
+}
+
+export function AlertsScreen({ city, alerts, profile, onToggleProfile, threshold, onThreshold }: Props) {
+  const [briefing, setBriefing] = useState(true)
+  const [spikes, setSpikes] = useState(true)
+  const [weekly, setWeekly] = useState(false)
+  const [sensor, setSensor] = useState(true)
+  const [purifier, setPurifier] = useState(true)
+  const [wearable, setWearable] = useState(false)
+  const tc = getCategory(threshold)
+
+  return (
+    <div className="flex flex-col gap-5 px-5" data-oid="b33b888813" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
+      <header data-oid="a503a562b7">
+        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground" data-oid="fbce431e15" data-oid-text-editable="false" data-oid-text-source="text|expression:19a915dc9eac">Custom alerts · {city.name}</p>
+        <h1 className="font-display text-4xl font-extrabold tracking-tight" data-oid="5d9416749c">Alerts</h1>
+      </header>
+
+      <section className="flex flex-col gap-2" data-oid="d915bb0558" data-oid-text-editable="false" data-oid-text-source="expression:bcb294c4cb90|expression:5ff0b8ba57d5">
+        {alerts.length === 0 && (
+          <p className="rounded-2xl bg-card p-4 text-sm text-muted-foreground ring-1 ring-border" data-oid="3d5f0a6952">All clear — nothing above your limit in the next 12 hours.</p>
+        )}
+        {alerts.map((a, index) => (
+          <div key={a.id} data-index={index} className="flex items-start gap-3 rounded-2xl bg-card p-4 ring-1 ring-border" data-oid="cb1f6692d1" data-oid-shared="true" data-oid-instance-targetable="true">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl text-white" style={{ backgroundColor: getCategory(a.aqi).color }} data-oid="b0ebbf6646" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-style-dynamic="backgroundColor">
+              <AlertTriangle className="size-5" data-oid="965985a32f" data-oid-shared="true" data-oid-instance-targetable="true" />
+            </span>
+            <div data-oid="1382a1194d" data-oid-shared="true" data-oid-instance-targetable="true">
+              <h2 className="text-sm font-semibold" data-oid="8c59d0e52b" data-oid-shared="true" data-oid-instance-targetable="true">{a.title}</h2>
+              <p className="text-xs text-muted-foreground" data-oid="fe25d7cf52" data-oid-shared="true" data-oid-instance-targetable="true">{a.detail}</p>
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <section className="rounded-[28px] bg-card p-5 ring-1 ring-border" data-oid="a4721a0997">
+        <div className="flex items-baseline justify-between" data-oid="cc10355def">
+          <h2 className="font-display text-lg font-bold" data-oid="a298c4d77e">Alert me above</h2>
+          <span className="font-display text-3xl font-extrabold" style={{ color: tc.color }} data-oid="5b4d56adc1" data-oid-style-dynamic="color">{threshold}</span>
+        </div>
+        <p className="text-xs text-muted-foreground" data-oid="35bb853c46">{tc.label}</p>
+        <input
+          type="range" min={50} max={250} step={5} value={threshold}
+          onChange={(e) => onThreshold(Number(e.target.value))}
+          aria-label="AQI alert threshold"
+          className="mt-4 h-2 w-full cursor-pointer appearance-none rounded-full bg-[linear-gradient(90deg,#2FA36B,#D9A21B,#EC7A33,#E0453F,#8B4BC4)] accent-foreground" data-oid="4e637dee17"
+        />
+        <div className="mt-1 flex justify-between font-mono text-[10px] text-muted-foreground" data-oid="bcd60a662a">
+          <span data-oid="9a548aae82">50</span><span data-oid="fda0001174">150</span><span data-oid="26d595410f">250</span>
+        </div>
+      </section>
+
+      <section data-oid="5744ad3f05">
+        <h2 className="font-display text-xl font-bold" data-oid="735e488ddb">Health profile</h2>
+        <p className="text-xs text-muted-foreground" data-oid="67f407a038">Personalises AI coach advice and lowers risk thresholds.</p>
+        <ul className="mt-3 flex flex-wrap gap-2" data-oid="3ff7c18c78">
+          {PROFILE_OPTIONS.map((p, index) => (
+            <li key={p} data-index={index} data-oid="6c86b909d6" data-oid-shared="true" data-oid-instance-targetable="true">
+              <button type="button" aria-pressed={profile.includes(p)} onClick={() => onToggleProfile(p)} className="rounded-full bg-card px-4 py-2.5 text-sm font-semibold ring-1 ring-border active:scale-95 aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:ring-primary" data-oid="4d83bb337a" data-oid-shared="true" data-oid-instance-targetable="true">
+                {p}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="rounded-[28px] bg-card p-2 ring-1 ring-border" data-oid="518cfe52e8">
+        <div className="flex items-center gap-3 p-3" data-oid="4ecdf7d59c">
+          <div className="flex-1" data-oid="e37de9254d">
+            <h3 className="text-sm font-semibold" data-oid="a1b1f083d8">Morning air briefing</h3>
+            <p className="text-xs text-muted-foreground" data-oid="f806b0a622">Daily at 7:00 am</p>
+          </div>
+          <Switch on={briefing} onChange={() => setBriefing(!briefing)} label="Morning air briefing" />
+        </div>
+        <div className="flex items-center gap-3 border-t p-3" data-oid="c105711570">
+          <div className="flex-1" data-oid="f7ccfa7c60">
+            <h3 className="text-sm font-semibold" data-oid="3c336b64b9">Unsafe air spikes</h3>
+            <p className="text-xs text-muted-foreground" data-oid="4d88020f80">When AQI crosses your limit</p>
+          </div>
+          <Switch on={spikes} onChange={() => setSpikes(!spikes)} label="Unsafe air spikes" />
+        </div>
+        <div className="flex items-center gap-3 border-t p-3" data-oid="9822c4e6a1">
+          <div className="flex-1" data-oid="3b29a71239">
+            <h3 className="text-sm font-semibold" data-oid="cb829aff2e">Weekly exposure report</h3>
+            <p className="text-xs text-muted-foreground" data-oid="13be453223">Sundays</p>
+          </div>
+          <Switch on={weekly} onChange={() => setWeekly(!weekly)} label="Weekly exposure report" />
+        </div>
+      </section>
+
+      <section data-oid="d80bb1216c">
+        <div className="flex items-center gap-2" data-oid="069f620a3a">
+          <Bluetooth className="size-5 text-primary" data-oid="d0a2840b4a" />
+          <h2 className="font-display text-xl font-bold" data-oid="636a86e3fc">Devices</h2>
+        </div>
+        <div className="mt-3 flex flex-col gap-2" data-oid="b32556a582">
+          <div className="flex items-center gap-3 rounded-2xl bg-card p-3 ring-1 ring-border" data-oid="92a7b53f0a">
+            <span className="flex size-11 items-center justify-center rounded-xl bg-secondary text-primary" data-oid="6e34167040"><Cpu className="size-5" data-oid="438c4fe857" /></span>
+            <div className="flex-1" data-oid="005216fe5e">
+              <h3 className="text-sm font-semibold" data-oid="78434dbadf">AeroSense Home Sensor</h3>
+              <p className="font-mono text-[11px] text-muted-foreground" data-oid="55c500da76">{sensor ? "Indoor AQI 22 · Living room" : "Disconnected"}</p>
+            </div>
+            <Switch on={sensor} onChange={() => setSensor(!sensor)} label="Home sensor" />
+          </div>
+          <div className="flex items-center gap-3 rounded-2xl bg-card p-3 ring-1 ring-border" data-oid="1e8a395c40">
+            <span className="flex size-11 items-center justify-center rounded-xl bg-secondary text-primary" data-oid="5ce6506028"><Fan className="size-5" data-oid="d27d0847d5" /></span>
+            <div className="flex-1" data-oid="f8e16720b7">
+              <h3 className="text-sm font-semibold" data-oid="f8f5d1ce5e">Bedroom Purifier</h3>
+              <p className="font-mono text-[11px] text-muted-foreground" data-oid="af5af1f90f">{purifier ? "Auto mode · HEPA 82%" : "Off"}</p>
+            </div>
+            <Switch on={purifier} onChange={() => setPurifier(!purifier)} label="Bedroom purifier" />
+          </div>
+          <div className="flex items-center gap-3 rounded-2xl bg-card p-3 ring-1 ring-border" data-oid="16d82ed625">
+            <span className="flex size-11 items-center justify-center rounded-xl bg-secondary text-primary" data-oid="197aeff8db"><Watch className="size-5" data-oid="82b98c51d1" /></span>
+            <div className="flex-1" data-oid="ba33decfb8">
+              <h3 className="text-sm font-semibold" data-oid="fc45dca04c">Wearable</h3>
+              <p className="font-mono text-[11px] text-muted-foreground" data-oid="a342b27385">{wearable ? "Syncing breathing rate" : "Tap to pair"}</p>
+            </div>
+            <Switch on={wearable} onChange={() => setWearable(!wearable)} label="Wearable" />
+          </div>
+        </div>
+      </section>
+    </div>
+  )
+}

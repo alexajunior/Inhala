@@ -1,49 +1,75 @@
-/**
- * Throwaway placeholder for `/`. Replace this whole file; it is not a layout.
- *
- * Shown in the live frame before the agent's first write, OR when the agent
- * wrote real code but parked it at a side route (e.g. `/login`) and left `/`
- * untouched. No visible text: `data-mercury-placeholder` marks the second case
- * in the DOM (`document.querySelector("[data-mercury-placeholder]")`). Theme
- * tokens only, so it takes the design-system palette when one is compiled into
- * global.css. See AGENTS.md "Home route and page plan".
- * Height stays a Tailwind class: the viewport Vite plugin rewrites `vh` in
- * compiled CSS only, not in this inline <style>.
- */
-const css = `
-.mp{display:flex;align-items:center;justify-content:center;background:var(--background);
-  --sk-1:color-mix(in srgb,var(--muted-foreground) 14%,var(--muted));--sk-2:color-mix(in srgb,var(--muted-foreground) 26%,var(--muted))}
-.mp-stack{container-type:inline-size;position:relative;width:min(84%,640px);aspect-ratio:933/588}
-.mp-card{position:absolute;width:77%;height:68.7%;left:calc(var(--x) - 38.5%);top:calc(var(--y) - 34.35%);transform:rotate(var(--r));
-  background:var(--card);border:1px solid color-mix(in srgb,var(--border) 70%,transparent);border-radius:1.6cqw;
-  box-shadow:0 .3cqw 1cqw rgb(0 0 0/.08),0 .15cqw .45cqw rgb(0 0 0/.04),0 0 .1cqw rgb(0 0 0/.08)}
-.mp-c1{--x:48.1%;--y:40%;--r:3.65deg}.mp-c2{--x:58.4%;--y:53.2%;--r:4deg}.mp-c3{--x:42%;--y:56.6%;--r:-5.66deg}
-.mp-sk{position:absolute;background:var(--sk-1);border-radius:1.1cqw}
-.mp-img{left:61%;top:11.6%;width:35%;height:77%}
-.mp-b1,.mp-b2{height:6.2%;border-radius:999px}
-.mp-b1{left:9%;top:41.6%;width:29%;background:var(--sk-2)}.mp-b2{left:9.4%;top:53%;width:48.2%}
-.mp-flip .mp-img{left:3.8%}.mp-flip .mp-b1{left:63%}.mp-flip .mp-b2{left:43.3%}
-@media (max-width:640px){.mp-stack{width:94%}}
-@media (prefers-reduced-motion:no-preference){
-  .mp-sk{background-image:linear-gradient(100deg,transparent 35%,color-mix(in srgb,var(--card) 65%,transparent) 50%,transparent 65%);
-    background-size:250% 100%;background-repeat:no-repeat;background-position:150% 0;animation:mp-shim 2.2s ease-in-out infinite}
-  .mp-c2 .mp-sk{animation-delay:.15s}.mp-c3 .mp-sk{animation-delay:.3s}
-  @keyframes mp-shim{to{background-position:-50% 0}}
-}`;
+import { useEffect, useState } from "react"
+import { AlertsScreen, buildAlerts } from "../components/AlertsScreen"
+import { BottomNav, type Tab } from "../components/BottomNav"
+import { CitySheet } from "../components/CitySheet"
+import { HomeScreen } from "../components/HomeScreen"
+import { LearnScreen } from "../components/LearnScreen"
+import { MapScreen } from "../components/MapScreen"
+import { TrendsScreen } from "../components/TrendsScreen"
+import { CITIES, getCategory } from "../lib/aqi"
 
 export default function Index() {
+  const [tab, setTab] = useState<Tab>("home")
+  const [cityId, setCityId] = useState("accra")
+  const [sheet, setSheet] = useState(false)
+  const [drift, setDrift] = useState(0)
+  const [lastUpdate, setLastUpdate] = useState(Date.now())
+  const [now, setNow] = useState(Date.now())
+  const [profile, setProfile] = useState<string[]>(["Asthma"])
+  const [threshold, setThreshold] = useState(100)
+
+  const city = CITIES.find((c) => c.id === cityId) ?? CITIES[0]
+  const aqi = Math.max(1, city.aqi + drift)
+  const cat = getCategory(aqi)
+  const alerts = buildAlerts(city, threshold)
+
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000)
+    const live = setInterval(() => {
+      setDrift(Math.round(Math.random() * 6 - 3))
+      setLastUpdate(Date.now())
+    }, 15000)
+    return () => { clearInterval(t); clearInterval(live) }
+  }, [])
+
+  useEffect(() => { window.scrollTo({ top: 0 }) }, [tab])
+
+  const refresh = () => {
+    setDrift(Math.round(Math.random() * 6 - 3))
+    setLastUpdate(Date.now())
+  }
+  const pickCity = (id: string) => { setCityId(id); setDrift(0); setLastUpdate(Date.now()) }
+  const toggleProfile = (p: string) => setProfile((prev) => (prev.includes(p) ? prev.filter((x) => x !== p) : [...prev, p]))
+
   return (
-    <main className="mp min-h-screen" data-mercury-placeholder="home" aria-busy="true">
-      <style>{css}</style>
-      <div className="mp-stack" aria-hidden="true">
-        {["mp-c1 mp-flip", "mp-c2 mp-flip", "mp-c3"].map((c) => (
-          <div key={c} className={`mp-card ${c}`}>
-            <div className="mp-sk mp-img" />
-            <div className="mp-sk mp-b1" />
-            <div className="mp-sk mp-b2" />
-          </div>
-        ))}
+    <main className="relative min-h-screen bg-background" data-oid="7c9db281d7" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
+      <div className="pointer-events-none fixed inset-0 overflow-hidden" data-oid="e9bdaea37c">
+        <div className="absolute -left-32 -top-32 size-[420px] rounded-full blur-3xl transition-colors duration-700" style={{ backgroundColor: cat.color, opacity: 0.16 }} data-oid="0bc0ef221e" data-oid-style-dynamic="backgroundColor" />
+        <div className="absolute -right-40 top-1/3 size-[380px] rounded-full bg-accent/25 blur-3xl" data-oid="f7a1b2b07b" />
+        <div className="grain absolute inset-0" data-oid="eb204b2131" />
       </div>
+      <div key={tab} className="relative mx-auto w-full max-w-[430px] animate-fade-in pb-36 pt-14" data-oid="82251dc84d" data-oid-text-editable="false" data-oid-text-source="expression:284a2f282007|expression:10ab9b67cedc|expression:25d3c45adf68|expression:4b58441e42fa|expression:6c620dc4ed13">
+        {tab === "home" && (
+          <HomeScreen
+            city={city}
+            aqi={aqi}
+            profile={profile}
+            secondsAgo={Math.floor((now - lastUpdate) / 1000)}
+            unread={alerts.length}
+            onOpenCities={() => setSheet(true)}
+            onOpenAlerts={() => setTab("alerts")}
+            onRefresh={refresh}
+          />
+        )}
+        {tab === "map" && <MapScreen key={city.id} city={city} onOpenCities={() => setSheet(true)} />}
+        {tab === "trends" && <TrendsScreen city={city} onPickCity={pickCity} />}
+        {tab === "learn" && <LearnScreen />}
+        {tab === "alerts" && (
+          <AlertsScreen city={city} alerts={alerts} profile={profile} onToggleProfile={toggleProfile} threshold={threshold} onThreshold={setThreshold} />
+        )}
+      </div>
+      <BottomNav tab={tab} onChange={setTab} />
+      <CitySheet open={sheet} currentId={cityId} onSelect={pickCity} onClose={() => setSheet(false)} />
     </main>
-  );
+  )
 }
