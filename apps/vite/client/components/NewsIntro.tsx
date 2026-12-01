@@ -1,4 +1,4 @@
-import { HeartPulse, Wind } from "lucide-react"
+import { HeartPulse, Volume2, VolumeX, Wind } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
 type Props = { onDone: () => void }
@@ -10,7 +10,13 @@ const BRAND_SECONDS = 5
 export function NewsIntro({ onDone }: Props) {
   const [phase, setPhase] = useState<"playing" | "brand">("playing")
   const [elapsed, setElapsed] = useState(0)
-  const [, setMuted] = useState(true)
+  const elapsedRef = useRef(0)
+  elapsedRef.current = elapsed
+  const [muted, setMuted] = useState(true)
+  const [soundStart, setSoundStart] = useState<number | null>(null)
+  const mutedRef = useRef(true)
+  const confirmedSound = useRef(false)
+  mutedRef.current = muted
   const [brandLeft, setBrandLeft] = useState(BRAND_SECONDS)
   const frameRef = useRef<HTMLIFrameElement>(null)
   const timer = useRef<number | null>(null)
@@ -42,7 +48,7 @@ export function NewsIntro({ onDone }: Props) {
         const d = JSON.parse(e.data)
         const info = d?.info
         if (info?.playerState === 1 || (d?.event === "onStateChange" && info === 1)) { playing.current = true; beginCountdown() }
-        if (typeof info?.muted === "boolean") setMuted(info.muted)
+        if (typeof info?.muted === "boolean") { setMuted(info.muted); confirmedSound.current = !info.muted }
       } catch { /* ignore */ }
     }
     window.addEventListener("message", onMsg)
@@ -83,6 +89,25 @@ export function NewsIntro({ onDone }: Props) {
     }, 100)
     return () => window.clearInterval(t)
   }, [phase])
+
+  const toggleSound = () => {
+    if (!mutedRef.current) {
+      send("mute")
+      setMuted(true)
+      return
+    }
+    send("unMute")
+    send("setVolume", [100])
+    send("playVideo")
+    setMuted(false)
+    // If the player stayed silent, reload it with sound from the same moment (allowed right after this tap).
+    window.setTimeout(() => {
+      if (!confirmedSound.current && soundStart == null) {
+        playing.current = false
+        setSoundStart(Math.floor(elapsedRef.current))
+      }
+    }, 700)
+  }
 
   const onFrameLoad = () => {
     post({ event: "listening", id: 1, channel: "widget" })
@@ -128,13 +153,24 @@ export function NewsIntro({ onDone }: Props) {
       <div className="flex h-full w-full max-w-[430px] flex-col justify-center px-0" data-oid="4c4ee040a5">
         <div className="relative aspect-video w-full bg-black" data-oid="2a2db1d71f">
           <iframe
+            key={soundStart ?? "auto"}
             ref={frameRef}
             onLoad={onFrameLoad}
-            src={`https://www.youtube.com/embed/${VIDEO_ID}?autoplay=1&playsinline=1&rel=0&controls=0&disablekb=1&fs=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`}
+            src={`https://www.youtube.com/embed/${VIDEO_ID}?autoplay=1${soundStart != null ? `&mute=0&start=${soundStart}` : ""}&playsinline=1&rel=0&controls=0&disablekb=1&fs=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`}
             title="Air pollution — BBC News"
             allow="autoplay; encrypted-media"
-            className="absolute inset-0 size-full border-0" data-oid="74ba689d5a"
+            tabIndex={-1}
+            className="pointer-events-none absolute inset-0 size-full border-0" data-oid="74ba689d5a"
           />
+          <button
+            type="button"
+            onClick={toggleSound}
+            aria-label={muted ? "Turn sound on" : "Mute"}
+            aria-pressed={!muted}
+            className="absolute bottom-3 right-3 flex size-12 items-center justify-center rounded-full bg-black/60 text-white ring-1 ring-white/30 backdrop-blur-md active:scale-90 aria-pressed:bg-white aria-pressed:text-black" data-oid="534f1f0b0b"
+          >
+            {muted ? <VolumeX className="size-6" data-oid="a54bb61c61" /> : <Volume2 className="size-6" data-oid="c88e6e7453" />}
+          </button>
         </div>
         <div className="px-4 pt-4" data-oid="7e1c47e108">
           <h1 className="font-display text-lg font-extrabold leading-tight" data-oid="0b73418f94">Air pollution</h1>
