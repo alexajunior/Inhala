@@ -13,6 +13,7 @@ export function NewsIntro({ onDone }: Props) {
   const elapsedRef = useRef(0)
   elapsedRef.current = elapsed
   const [muted, setMuted] = useState(true)
+  const [paused, setPaused] = useState(false)
   const [soundStart] = useState<number | null>(null)
   const mutedRef = useRef(true)
   const confirmedSound = useRef(false)
@@ -47,7 +48,13 @@ export function NewsIntro({ onDone }: Props) {
       try {
         const d = JSON.parse(e.data)
         const info = d?.info
-        if (info?.playerState === 1 || (d?.event === "onStateChange" && info === 1)) { playing.current = true; beginCountdown() }
+        if (info?.playerState === 1 || (d?.event === "onStateChange" && info === 1)) { playing.current = true; setPaused(false); beginCountdown() }
+        const st = typeof info === "number" ? info : info?.playerState
+        // Never let YouTube's pause / end screen ("More videos", next video) stay up — cover it and resume.
+        if (playing.current && (st === 2 || st === 0)) {
+          setPaused(true)
+          window.setTimeout(() => send("playVideo"), 60)
+        }
         if (typeof info?.muted === "boolean") { setMuted(info.muted); confirmedSound.current = !info.muted }
       } catch { /* ignore */ }
     }
@@ -141,7 +148,7 @@ export function NewsIntro({ onDone }: Props) {
   return (
     <div className="fixed inset-0 z-[60] flex justify-center bg-black text-white" data-oid="f3613dd52e" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
       <div className="flex h-full w-full max-w-[430px] flex-col justify-center px-0" data-oid="4c4ee040a5">
-        <div className="relative aspect-video w-full bg-black" data-oid="2a2db1d71f">
+        <div className="relative aspect-video w-full overflow-hidden bg-black" data-oid="2a2db1d71f" data-oid-text-editable="false" data-oid-text-source="element:iframe|expression:d92a7b6d9c17|element:div|element:button">
           <iframe
             key={soundStart ?? "auto"}
             ref={frameRef}
@@ -151,8 +158,13 @@ export function NewsIntro({ onDone }: Props) {
             allow="autoplay; encrypted-media"
             tabIndex={-1}
             data-muted={muted}
-            className="absolute inset-0 size-full border-0 data-[muted=false]:pointer-events-none" data-oid="74ba689d5a"
+            className="absolute inset-0 size-full scale-[1.14] border-0 data-[muted=false]:pointer-events-none" data-oid="74ba689d5a"
           />
+          {paused && (
+            <div className="pointer-events-none absolute inset-0 bg-black" data-oid="c55333bac1">
+              <img src={`https://i.ytimg.com/vi/${VIDEO_ID}/hqdefault.jpg`} alt="" className="size-full object-cover opacity-80" onError={(event) => { event.currentTarget.hidden = true }} data-oid="c2114bf9d2" />
+            </div>
+          )}
           <div className="pointer-events-none absolute inset-x-0 top-0 flex h-14 items-center gap-2 bg-black px-3" data-oid="534f1f0b0b">
             <span className="flex items-center gap-1.5 rounded bg-[#B80000] px-1.5 py-0.5" data-oid="62c7ef641b">
               <span className="live-dot size-1.5 rounded-full bg-white" data-oid="4cc113d986" />
