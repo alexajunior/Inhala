@@ -140,7 +140,7 @@ export function AlertsScreen({ city, alerts, profile, onToggleProfile, threshold
             Add
           </button>
         </div>
-        <div className="mt-3 flex flex-col gap-2" data-oid="b32556a582" data-oid-text-editable="false" data-oid-text-source="element:div|element:div|element:div|expression:0eb94c1e362a|element:button">
+        <div className="mt-3 flex flex-col gap-2" data-oid="b32556a582" data-oid-text-editable="false" data-oid-text-source="element:div|element:div|element:div|expression:8b41de50f173|element:button">
           <div className="flex items-center gap-3 rounded-2xl bg-card p-3 ring-1 ring-border" data-oid="92a7b53f0a">
             <span className="flex size-11 items-center justify-center rounded-xl bg-secondary text-primary" data-oid="6e34167040"><Cpu className="size-5" data-oid="438c4fe857" /></span>
             <div className="flex-1" data-oid="005216fe5e">

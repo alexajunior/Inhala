@@ -147,7 +147,6 @@ export function NewsIntro({ onDone }: Props) {
             <div className="h-1.5 overflow-hidden rounded-full bg-muted" data-oid="6fa4332701">
               <div className="h-full rounded-full bg-primary" style={{ width: `${((BRAND_SECONDS - brandLeft) / BRAND_SECONDS) * 100}%` }} data-oid="83226d1b63" data-oid-style-dynamic="width" />
             </div>
-            <p className="mt-2 text-center font-mono text-[11px] text-muted-foreground" data-oid="049433d81a" data-oid-text-editable="false" data-oid-text-source="text|expression:eb4b1eb60c5c|text">Opening your dashboard in {Math.ceil(brandLeft)}s…</p>
           </div>
         </div>
       </div>
@@ -181,7 +180,7 @@ export function NewsIntro({ onDone }: Props) {
         </div>
 
         <div className="absolute inset-x-4 bottom-10" data-oid="7c56d8f0fd">
-          <button type="button" onClick={turnSoundOn} className="mb-4 flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-2 text-sm font-bold backdrop-blur-md active:scale-95" data-oid="b8fd21c582" data-oid-text-editable="false" data-oid-text-source="expression:94a8864b1b87|expression:484bc1ce91ad|expression:cb1b5bcc4147">
+          <button type="button" onClick={turnSoundOn} className="mb-4 flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-2 text-sm font-bold backdrop-blur-md active:scale-95" data-oid="b8fd21c582" data-oid-text-editable="false" data-oid-text-source="expression:38b695c3d346|expression:484bc1ce91ad|expression:02f49f974ecb">
             {muted ? <VolumeX className="size-4" data-oid="bb4224bc3a" /> : <Volume2 className="size-4" data-oid="285796853d" />}
             {!started ? "Starting…" : muted ? "Playing · tap for sound" : "Playing"}
             {!muted && started && (

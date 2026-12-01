@@ -90,7 +90,7 @@ export function AddDeviceSheet({ open, onClose, onAdd }: Props) {
         <label className="mt-4 block text-xs font-semibold text-muted-foreground" htmlFor="device-name" data-oid="69f0497012">Device name</label>
         <input id="device-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={defaults[kind]} className="mt-1.5 w-full rounded-2xl bg-muted px-4 py-3 text-[16px] outline-none placeholder:text-muted-foreground" data-oid="9b0f598fef" data-oid-attr-dynamic="placeholder" />
 
-        <button type="button" onClick={pair} disabled={status !== "idle"} className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 font-display text-base font-bold text-primary-foreground active:scale-[0.98] disabled:opacity-90" data-oid="ebe5428567" data-oid-text-editable="false" data-oid-text-source="expression:5f01ed254dac|expression:f2002f678a09|expression:146acca7adee|expression:a38eda8c4f0c">
+        <button type="button" onClick={pair} disabled={status !== "idle"} className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 font-display text-base font-bold text-primary-foreground active:scale-[0.98] disabled:opacity-90" data-oid="ebe5428567" data-oid-text-editable="false" data-oid-text-source="expression:45c2fe7acf20|expression:209c8fda4561|expression:a6bfbe07f6e3|expression:a38eda8c4f0c">
           {status === "idle" && <Bluetooth className="size-5" data-oid="6cbba7af62" />}
           {status === "scanning" && <Loader2 className="size-5 animate-spin" data-oid="1f2396d2e3" />}
           {status === "done" && <Check className="size-5" data-oid="5d914a169f" />}
