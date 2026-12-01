@@ -1,4 +1,5 @@
-import { AlertTriangle, Bluetooth, Cpu, Fan, Watch } from "lucide-react"
+import { AlertTriangle, Bluetooth, Cpu, Fan, Plus, Watch } from "lucide-react"
+import { AddDeviceSheet, DEVICE_ICON, DEVICE_STATUS, type AddedDevice } from "./AddDeviceSheet"
 import { useState } from "react"
 import { getCategory, hourLabels, PROFILE_OPTIONS, type City } from "../lib/aqi"
 
@@ -28,8 +29,8 @@ export function buildAlerts(city: City, threshold: number): ActiveAlert[] {
 
 function Switch({ on, onChange, label }: { on: boolean; onChange: () => void; label: string }) {
   return (
-    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={onChange} className="relative h-7 w-12 shrink-0 rounded-full bg-muted transition-colors aria-checked:bg-primary" data-oid="29c8030ed0" data-oid-instance-targetable="true" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
-      <span className="absolute left-1 top-1 size-5 rounded-full bg-white shadow transition-transform" style={{ transform: on ? "translateX(20px)" : "none" }} data-oid="c221f30732" data-oid-instance-targetable="true" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-style-dynamic="transform" />
+    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={onChange} className="relative h-7 w-12 shrink-0 rounded-full bg-muted transition-colors aria-checked:bg-primary" data-oid="29c8030ed0" data-oid-component-root="true" data-oid-callsite-editable="true">
+      <span className="absolute left-1 top-1 size-5 rounded-full bg-white shadow transition-transform" style={{ transform: on ? "translateX(20px)" : "none" }} data-oid="c221f30732" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-style-dynamic="transform" />
     </button>
   )
 }
@@ -41,6 +42,14 @@ export function AlertsScreen({ city, alerts, profile, onToggleProfile, threshold
   const [sensor, setSensor] = useState(true)
   const [purifier, setPurifier] = useState(true)
   const [wearable, setWearable] = useState(false)
+  const [addOpen, setAddOpen] = useState(false)
+  const [added, setAdded] = useState<AddedDevice[]>(() => {
+    try { return JSON.parse(localStorage.getItem("aero-devices") || "[]") } catch { return [] }
+  })
+  const saveDevices = (list: AddedDevice[]) => {
+    setAdded(list)
+    try { localStorage.setItem("aero-devices", JSON.stringify(list)) } catch { /* ignore */ }
+  }
   const tc = getCategory(threshold)
 
   return (
@@ -126,8 +135,12 @@ export function AlertsScreen({ city, alerts, profile, onToggleProfile, threshold
         <div className="flex items-center gap-2" data-oid="069f620a3a">
           <Bluetooth className="size-5 text-primary" data-oid="d0a2840b4a" />
           <h2 className="font-display text-xl font-bold" data-oid="636a86e3fc">Devices</h2>
+          <button type="button" onClick={() => setAddOpen(true)} aria-label="Add device" className="ml-auto flex items-center gap-1.5 rounded-full bg-primary py-2 pl-3 pr-4 text-sm font-bold text-primary-foreground shadow-md active:scale-95" data-oid="f1805395e9">
+            <Plus className="size-4" data-oid="a6fb8a3acd" />
+            Add
+          </button>
         </div>
-        <div className="mt-3 flex flex-col gap-2" data-oid="b32556a582">
+        <div className="mt-3 flex flex-col gap-2" data-oid="b32556a582" data-oid-text-editable="false" data-oid-text-source="element:div|element:div|element:div|expression:0eb94c1e362a|element:button">
           <div className="flex items-center gap-3 rounded-2xl bg-card p-3 ring-1 ring-border" data-oid="92a7b53f0a">
             <span className="flex size-11 items-center justify-center rounded-xl bg-secondary text-primary" data-oid="6e34167040"><Cpu className="size-5" data-oid="438c4fe857" /></span>
             <div className="flex-1" data-oid="005216fe5e">
@@ -152,8 +165,26 @@ export function AlertsScreen({ city, alerts, profile, onToggleProfile, threshold
             </div>
             <Switch on={wearable} onChange={() => setWearable(!wearable)} label="Wearable" />
           </div>
+          {added.map((d, index) => {
+            const Icon = DEVICE_ICON[d.kind]
+            return (
+              <div key={d.id} data-index={index} className="flex items-center gap-3 rounded-2xl bg-card p-3 ring-1 ring-border" data-oid="6e63141e0a" data-oid-shared="true" data-oid-instance-targetable="true">
+                <span className="flex size-11 items-center justify-center rounded-xl bg-accent text-accent-foreground" data-oid="d9c08b743b" data-oid-shared="true" data-oid-instance-targetable="true"><Icon className="size-5" /></span>
+                <div className="min-w-0 flex-1" data-oid="b8824ab069" data-oid-shared="true" data-oid-instance-targetable="true">
+                  <h3 className="truncate text-sm font-semibold" data-oid="646eb47732" data-oid-shared="true" data-oid-instance-targetable="true">{d.name}</h3>
+                  <p className="font-mono text-[11px] text-muted-foreground" data-oid="ed2f91e1fc" data-oid-shared="true" data-oid-instance-targetable="true">{d.on ? DEVICE_STATUS[d.kind] : "Paused"}</p>
+                </div>
+                <Switch on={d.on} onChange={() => saveDevices(added.map((x) => (x.id === d.id ? { ...x, on: !x.on } : x)))} label={d.name} />
+              </div>
+            )
+          })}
+          <button type="button" onClick={() => setAddOpen(true)} className="flex items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border p-4 text-sm font-semibold text-muted-foreground active:scale-[0.98]" data-oid="98b89639ce">
+            <Plus className="size-4" data-oid="783d683ef2" />
+            Add a device
+          </button>
         </div>
       </section>
+      <AddDeviceSheet open={addOpen} onClose={() => setAddOpen(false)} onAdd={(d) => saveDevices([...added, d])} />
     </div>
   )
 }
