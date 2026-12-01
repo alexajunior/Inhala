@@ -128,7 +128,7 @@ export function AlertsScreen({ city, alerts, profile, onToggleProfile, threshold
     setPerm(perm)
     if (perm !== "granted") {
       setNotifyMsg(perm === "unsupported"
-        ? "This browser can't show notifications. On iPhone, add Inhala to your Home Screen first (Share › Add to Home Screen)."
+        ? "This browser can't show notifications. Add Inhala to your device's Home Screen first, then open it from there."
         : "Notifications are blocked. Allow them for this site in your browser settings, then switch this on again.")
       return
     }
@@ -211,7 +211,7 @@ export function AlertsScreen({ city, alerts, profile, onToggleProfile, threshold
           </button>
         </div>
       ) : (
-        <div className="relative overflow-hidden rounded-[24px] bg-foreground p-4 text-background" data-oid="0b4dbce0c3" data-oid-text-editable="false" data-oid-text-source="element:div|element:div|expression:d9f8c670324e|expression:e8d51c877b95">
+        <div className="relative overflow-hidden rounded-[24px] bg-foreground p-4 text-background" data-oid="0b4dbce0c3" data-oid-text-editable="false" data-oid-text-source="element:div|element:div|expression:d9f8c670324e|expression:cad73de209d1">
           <div className="pointer-events-none absolute -right-10 -top-12 size-40 rounded-full bg-accent/30 blur-2xl" data-oid="17c638da59" />
           <div className="relative flex items-start gap-3" data-oid="969dc7fbce">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-accent text-accent-foreground" data-oid="4c269e6467">
@@ -221,10 +221,10 @@ export function AlertsScreen({ city, alerts, profile, onToggleProfile, threshold
               <h2 className="font-display text-base font-bold" data-oid="ad5d2f4016">{perm === "denied" ? "Notifications are blocked" : "Get alerts on your device"}</h2>
               <p className="mt-0.5 text-xs leading-5 text-background/70" data-oid="d068e5a604">
                 {perm === "unsupported"
-                  ? "On iPhone, tap Share › Add to Home Screen, open Inhala from there, then allow notifications."
+                  ? "Add Inhala to your device's Home Screen, open it from there, then allow notifications."
                   : perm === "denied"
                     ? "Open your browser's site settings for Inhala, set Notifications to Allow, then tap the button again."
-                    : "Allow notifications so unsafe-air warnings and your morning briefing pop up on your phone."}
+                    : "Allow notifications so unsafe-air warnings and your morning briefing pop up on your device."}
               </p>
             </div>
           </div>
