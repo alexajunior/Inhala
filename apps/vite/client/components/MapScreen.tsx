@@ -39,9 +39,10 @@ export function MapScreen({ data, onOpenLocation }: Props) {
   const [z, setZ] = useState(12)
   const [center, setCenter] = useState(() => toTile(data.lat, data.lon, 12))
   const [size, setSize] = useState({ w: 430, h: 700 })
-  const [layer, setLayer] = useState<Layer>("aqi")
-  const [heatOn, setHeatOn] = useState(true)
-  const [windOn, setWindOn] = useState(true)
+  const [layerSel, setLayer] = useState<Layer | null>(null)
+  const layer: Layer = layerSel ?? "aqi"
+  const [heatOn, setHeatOn] = useState(false)
+  const [windOn, setWindOn] = useState(false)
   const [grid, setGrid] = useState<GridPoint[]>([])
   const [loading, setLoading] = useState(true)
   const [selected, setSelected] = useState<number | null>(null)
@@ -369,8 +370,8 @@ export function MapScreen({ data, onOpenLocation }: Props) {
             </span>
           </button>
           <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1" data-oid="bd5d715a08">
-            <button type="button" aria-pressed={layer === "aqi"} onClick={() => setLayer("aqi")} className="shrink-0 rounded-full border border-[#DADCE0] bg-white px-3.5 py-1.5 text-[13px] font-medium text-[#3C4043] shadow-sm aria-pressed:border-[#C2E7FF] aria-pressed:bg-[#C2E7FF] aria-pressed:text-[#001D35]" data-oid="8f6d294b1e">US AQI</button>
-            <button type="button" aria-pressed={layer === "pm25"} onClick={() => setLayer("pm25")} className="shrink-0 rounded-full border border-[#DADCE0] bg-white px-3.5 py-1.5 text-[13px] font-medium text-[#3C4043] shadow-sm aria-pressed:border-[#C2E7FF] aria-pressed:bg-[#C2E7FF] aria-pressed:text-[#001D35]" data-oid="5b7dfdeb39">PM2.5</button>
+            <button type="button" aria-pressed={layerSel === "aqi"} onClick={() => setLayer(layerSel === "aqi" ? null : "aqi")} className="shrink-0 rounded-full border border-[#DADCE0] bg-white px-3.5 py-1.5 text-[13px] font-medium text-[#3C4043] shadow-sm aria-pressed:border-[#C2E7FF] aria-pressed:bg-[#C2E7FF] aria-pressed:text-[#001D35]" data-oid="8f6d294b1e">US AQI</button>
+            <button type="button" aria-pressed={layerSel === "pm25"} onClick={() => setLayer(layerSel === "pm25" ? null : "pm25")} className="shrink-0 rounded-full border border-[#DADCE0] bg-white px-3.5 py-1.5 text-[13px] font-medium text-[#3C4043] shadow-sm aria-pressed:border-[#C2E7FF] aria-pressed:bg-[#C2E7FF] aria-pressed:text-[#001D35]" data-oid="5b7dfdeb39">PM2.5</button>
             <button type="button" aria-pressed={heatOn} onClick={() => setHeatOn(!heatOn)} className="flex shrink-0 items-center gap-1.5 rounded-full border border-[#DADCE0] bg-white px-3.5 py-1.5 text-[13px] font-medium text-[#3C4043] shadow-sm aria-pressed:border-[#C2E7FF] aria-pressed:bg-[#C2E7FF] aria-pressed:text-[#001D35]" data-oid="171f5ee280">
               <Layers className="size-3.5" data-oid="2fe223c271" />
               Heatmap
