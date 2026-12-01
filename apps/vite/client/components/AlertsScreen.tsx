@@ -38,9 +38,6 @@ export function buildAlerts(city: LiveAir, threshold: number): ActiveAlert[] {
   if (pm > 15) {
     out.push({ id: "pm", title: `PM2.5 is ${(pm / 15).toFixed(1)}× the WHO limit`, detail: `${pm} µg/m³ where you are. A fitted N95 helps outdoors.`, aqi: Math.max(now, 101) })
   }
-  city.zones.filter((z) => z.aqi >= threshold).slice(0, 2).forEach((z) => {
-    out.push({ id: `zone-${z.name}`, title: `${z.name} above your limit`, detail: `${z.aqi} AQI · ${z.note}`, aqi: z.aqi })
-  })
   if (city.uv >= 8) {
     out.push({ id: "uv", title: `Very high UV (${city.uv})`, detail: "Shade and sunscreen if you head out at midday.", aqi: 120 })
   }
