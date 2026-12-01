@@ -1,6 +1,6 @@
 import { ChevronDown, Lightbulb } from "lucide-react"
 import { useState } from "react"
-import { assetPath } from "../lib/assetPath"
+import { WhoFactsSlider } from "./WhoFactsSlider"
 import { CATEGORIES } from "../lib/aqi"
 
 const ARTICLES = [
@@ -23,19 +23,7 @@ export function LearnScreen() {
         <h1 className="font-display text-4xl font-extrabold tracking-tight" data-oid="1e8896a3fa">Learn</h1>
       </header>
 
-      <section className="relative h-56 overflow-hidden rounded-[32px] bg-secondary" data-oid="c205af50b3">
-        <img
-          src={assetPath("mercury-stock/adobe-stock-379386763-7ba14eb927ee.jpg")}
-          alt="Woman breathing fresh air in a green park"
-          className="absolute inset-0 size-full object-cover"
-          onError={(event) => { event.currentTarget.hidden = true }} data-oid="52dff84444"
-        />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-foreground/85 via-foreground/20 to-transparent" data-oid="8c01385a73" />
-        <div className="absolute inset-x-0 bottom-0 p-5" data-oid="1e9284b817">
-          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-accent" data-oid="ba7ef2edc7">WHO fact</p>
-          <h2 className="mt-1 font-display text-2xl font-bold leading-tight text-white" data-oid="4724f72e7b">99% of people breathe air above safe limits.</h2>
-        </div>
-      </section>
+      <WhoFactsSlider />
 
       <section data-oid="b6f302ff98">
         <h2 className="font-display text-xl font-bold" data-oid="dfde4fb198">Read the AQI scale</h2>
