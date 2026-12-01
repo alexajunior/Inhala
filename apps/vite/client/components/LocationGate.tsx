@@ -56,8 +56,9 @@ export function LocationGate({ state, accuracy, onEnable, onSearch, frameBlocked
             <Navigation className="size-4 fill-current" data-oid="7c9ab8841b" />
             Open & allow location
           </a>
-          <button type="button" onClick={onEnable} className="flex items-center justify-center rounded-full bg-background/15 px-4 py-2.5 text-sm font-semibold active:scale-95" data-oid="5719b1d103">
-            Try here
+          <button type="button" onClick={onSearch} className="flex items-center justify-center gap-1.5 rounded-full bg-background/15 px-4 py-2.5 text-sm font-semibold active:scale-95" data-oid="5719b1d103">
+            <Search className="size-4" data-oid="135eee5730" />
+            Search
           </button>
         </div>
       </div>
