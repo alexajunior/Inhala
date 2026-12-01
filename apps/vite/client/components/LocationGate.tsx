@@ -44,11 +44,11 @@ export function LocationGate({ state, accuracy, onEnable, onSearch }: Props) {
           : state === "search" ? "Showing a searched place"
             : "Showing your approximate area"
   const body =
-    state === "denied" ? "Allow location for this site in your browser settings (tap the lock or “aA” icon in the address bar), then tap Turn on location."
-      : state === "off" ? "Switch on Location Services in your phone settings, then tap Turn on location to get live readings for your spot."
+    state === "denied" ? "Location access is blocked on this device. Search your town or area to get its live readings."
+      : state === "off" ? "Your device location is switched off. Search your town or area to get its live readings."
         : state === "unsupported" ? "This browser can't share your position. Search for your area instead."
-          : state === "search" ? "Readings are for the place you searched. Switch back to your own location anytime."
-            : "We estimated your area from your network. Turn on location for street-level accuracy."
+          : state === "search" ? "Readings are for the place you searched. Search again anytime."
+            : "We estimated your area from your network. Search your exact location for precise readings."
 
   return (
     <div className="relative overflow-hidden rounded-[24px] bg-foreground p-4 text-background" data-oid="d9c7e9fe19" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
@@ -62,16 +62,10 @@ export function LocationGate({ state, accuracy, onEnable, onSearch }: Props) {
           <p className="mt-0.5 text-xs leading-5 text-background/70" data-oid="94a32015ab">{body}</p>
         </div>
       </div>
-      <div className="relative mt-3 flex gap-2" data-oid="47f0aa257e" data-oid-text-editable="false" data-oid-text-source="expression:055e057b4fb0|element:button">
-        {state !== "unsupported" && (
-          <button type="button" onClick={onEnable} className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-accent py-2.5 text-sm font-bold text-accent-foreground active:scale-95" data-oid="4a9a4e1106">
-            <Navigation className="size-4 fill-current" data-oid="a1f517b329" />
-            Turn on location
-          </button>
-        )}
-        <button type="button" onClick={onSearch} className="flex items-center justify-center gap-1.5 rounded-full bg-background/15 px-4 py-2.5 text-sm font-semibold active:scale-95" data-oid="eeb154fa49">
+      <div className="relative mt-3 flex gap-2" data-oid="47f0aa257e">
+        <button type="button" onClick={onSearch} className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-accent py-3 text-sm font-bold text-accent-foreground active:scale-95" data-oid="eeb154fa49">
           <Search className="size-4" data-oid="af84460a04" />
-          Search
+          Search your location
         </button>
       </div>
     </div>
