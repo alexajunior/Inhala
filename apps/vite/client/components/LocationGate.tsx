@@ -12,7 +12,7 @@ type Props = {
 
 /** Location status card shown on the dashboard. */
 export function LocationGate({ state, accuracy, onEnable, onSearch }: Props) {
-  if (state === "locating") return null
+  if (state === "locating" || state === "approx") return null
 
   if (state === "gps") {
     return (

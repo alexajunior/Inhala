@@ -103,15 +103,21 @@ export default function Index() {
   // Location detection starts on the dashboard, right after the intro.
   useEffect(() => {
     if (phase !== "app") return
-    locateDevice()
+    const mobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+    if (mobileDevice) {
+      setLocState("approx")
+      loadApprox()
+    } else {
+      locateDevice()
+    }
     let status: PermissionStatus | null = null
     navigator.permissions?.query({ name: "geolocation" as PermissionName }).then((s) => {
       status = s
       permState.current = s.state
-      s.onchange = () => { permState.current = s.state; if (s.state === "granted") locateDevice() }
+      s.onchange = () => { permState.current = s.state; if (s.state === "granted" && !mobileDevice) locateDevice() }
     }).catch(() => {})
     return () => { if (status) status.onchange = null }
-  }, [phase, locateDevice])
+  }, [phase, locateDevice, loadApprox])
 
   useEffect(() => {
     const tick = setInterval(() => setNow(Date.now()), 30000)
