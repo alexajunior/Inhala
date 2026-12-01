@@ -6,7 +6,7 @@ export function AqiGauge({ aqi, color }: Props) {
   const kx = 120 + 96 * Math.cos(angle)
   const ky = 120 - 96 * Math.sin(angle)
   return (
-    <svg viewBox="0 0 240 132" className="h-auto w-full" aria-hidden="true" data-oid="ca3cb06eb8" data-oid-component-root="true">
+    <svg viewBox="0 0 240 132" className="h-auto w-full" aria-hidden="true" data-oid="ca3cb06eb8" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
       <defs>
         <linearGradient id="aqi-scale" x1="0" x2="1" y1="0" y2="0">
           <stop offset="0%" stopColor="#2FA36B" />

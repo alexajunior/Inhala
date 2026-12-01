@@ -1,37 +1,78 @@
-import { Loader2, Navigation, Search } from "lucide-react"
+import { Loader2, LocateFixed, MapPinOff, Navigation, Search, Settings } from "lucide-react"
+
+export type LocState = "locating" | "gps" | "denied" | "off" | "approx" | "search" | "unsupported"
 
 type Props = {
-  status: "locating" | "loading" | "denied" | "error"
-  message: string
-  onAllow: () => void
+  state: LocState
+  accuracy?: number
+  onEnable: () => void
   onSearch: () => void
 }
 
-export function LocationGate({ status, message, onAllow, onSearch }: Props) {
-  const busy = status === "locating" || status === "loading"
-  return (
-    <div className="flex min-h-[calc(100vh-140px)] flex-col items-center justify-center px-8 text-center" data-oid="ef849c20d6" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-text-editable="false" data-oid-text-source="element:div|element:h1|element:p|expression:a93d45ff8156|element:p">
-      <div className="relative flex size-28 items-center justify-center" data-oid="c107a12ec7">
-        <span className="breathe absolute inset-0 rounded-full bg-primary/30" data-oid="5974c021c3" />
-        <span className="absolute inset-4 rounded-full bg-primary/30 blur-md" data-oid="fb8e3d1d8d" />
-        <span className="relative flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[0_10px_40px_rgba(10,132,255,0.6)]" data-oid="d7d3c21ebc">
-          {busy ? <Loader2 className="size-7 animate-spin" data-oid="210aed79a7" /> : <Navigation className="size-7 fill-current" data-oid="443fe84cd6" />}
-        </span>
+/** Location status card shown on the dashboard. */
+export function LocationGate({ state, accuracy, onEnable, onSearch }: Props) {
+  if (state === "gps") {
+    return (
+      <div className="flex items-center gap-2 rounded-full bg-secondary px-3 py-2 text-xs font-semibold text-primary" data-oid="fe642f1ffc" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
+        <Navigation className="size-3.5 fill-current" data-oid="d7d3c21ebc" />
+        <span className="flex-1" data-oid="71010ae1cd" data-oid-text-editable="false" data-oid-text-source="text|expression:ef03317c64f6">Live at your precise location{accuracy ? ` · ±${Math.round(accuracy)} m` : ""}</span>
+        <button type="button" onClick={onEnable} className="rounded-full bg-card px-2.5 py-1 text-[11px] ring-1 ring-border active:scale-95" data-oid="614ed37d7f">Re-locate</button>
       </div>
-      <h1 className="mt-8 text-[28px] font-bold leading-tight tracking-tight" data-oid="05b36c0ad4">
-        {status === "locating" ? "Finding you…" : status === "loading" ? "Reading the air…" : "Air quality, right where you are"}
-      </h1>
-      <p className="mt-3 text-[15px] leading-6 text-foreground/60" data-oid="bfeca09461">{message}</p>
-      {!busy && (
-        <div className="mt-8 flex w-full flex-col gap-3" data-oid="459a9a4777">
-          <button type="button" onClick={onAllow} className="w-full rounded-[14px] bg-primary py-3.5 text-[17px] font-semibold text-primary-foreground active:opacity-80" data-oid="dcc1af3be0">Allow Location Access</button>
-          <button type="button" onClick={onSearch} className="flex w-full items-center justify-center gap-2 rounded-[14px] bg-white/10 py-3.5 text-[17px] font-semibold text-primary active:opacity-80" data-oid="b055030ba8">
-            <Search className="size-4" data-oid="3104171a0b" />
-            Search a Place Instead
-          </button>
+    )
+  }
+
+  if (state === "locating") {
+    return (
+      <div className="flex items-center gap-3 rounded-[24px] bg-card p-4 ring-1 ring-border" data-oid="ae40a607ed" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
+        <span className="relative flex size-11 shrink-0 items-center justify-center" data-oid="1f42cb329d">
+          <span className="breathe absolute inset-0 rounded-full bg-primary/25" data-oid="b055030ba8" />
+          <Loader2 className="relative size-5 animate-spin text-primary" data-oid="8c570bc477" />
+        </span>
+        <div data-oid="f9a153baba">
+          <h2 className="font-display text-base font-bold" data-oid="22058fbf79">Finding your location…</h2>
+          <p className="text-xs leading-5 text-muted-foreground" data-oid="2e2abadbd9">Tap “Allow” when your device asks, so we can read the air exactly where you are.</p>
         </div>
-      )}
-      <p className="mt-10 text-[11px] text-foreground/35" data-oid="9a9b28f759">Your location stays on this device and is only used to request live readings.</p>
+      </div>
+    )
+  }
+
+  const title =
+    state === "denied" ? "Location access is blocked"
+      : state === "off" ? "Your device location is off"
+        : state === "unsupported" ? "Location isn't supported here"
+          : state === "search" ? "Showing a searched place"
+            : "Showing your approximate area"
+  const body =
+    state === "denied" ? "Allow location for this site in your browser settings (tap the lock or “aA” icon in the address bar), then tap Turn on location."
+      : state === "off" ? "Switch on Location Services in your phone settings, then tap Turn on location to get live readings for your spot."
+        : state === "unsupported" ? "This browser can't share your position. Search for your area instead."
+          : state === "search" ? "Readings are for the place you searched. Switch back to your own location anytime."
+            : "We estimated your area from your network. Turn on location for street-level accuracy."
+
+  return (
+    <div className="relative overflow-hidden rounded-[24px] bg-foreground p-4 text-background" data-oid="d9c7e9fe19" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
+      <div className="pointer-events-none absolute -right-10 -top-12 size-40 rounded-full bg-accent/30 blur-2xl" data-oid="838b7ad033" />
+      <div className="relative flex items-start gap-3" data-oid="8d1f4a8973">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-accent text-accent-foreground" data-oid="54c77ba453">
+          {state === "denied" ? <Settings className="size-5" data-oid="7df387b49c" /> : state === "off" || state === "unsupported" ? <MapPinOff className="size-5" data-oid="42e87b61e5" /> : <LocateFixed className="size-5" data-oid="5684848d80" />}
+        </span>
+        <div className="min-w-0" data-oid="2b4f307896">
+          <h2 className="font-display text-base font-bold" data-oid="9a36ccc1bd">{title}</h2>
+          <p className="mt-0.5 text-xs leading-5 text-background/70" data-oid="94a32015ab">{body}</p>
+        </div>
+      </div>
+      <div className="relative mt-3 flex gap-2" data-oid="47f0aa257e" data-oid-text-editable="false" data-oid-text-source="expression:ef2fc1a2d658|element:button">
+        {state !== "unsupported" && (
+          <button type="button" onClick={onEnable} className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-accent py-2.5 text-sm font-bold text-accent-foreground active:scale-95" data-oid="4a9a4e1106">
+            <Navigation className="size-4 fill-current" data-oid="a1f517b329" />
+            Turn on location
+          </button>
+        )}
+        <button type="button" onClick={onSearch} className="flex items-center justify-center gap-1.5 rounded-full bg-background/15 px-4 py-2.5 text-sm font-semibold active:scale-95" data-oid="eeb154fa49">
+          <Search className="size-4" data-oid="af84460a04" />
+          Search
+        </button>
+      </div>
     </div>
   )
 }

@@ -10,25 +10,25 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: hsl(240 10% 3%);
-  --foreground: hsl(0 0% 98%);
-  --card: hsl(240 5% 11%);
-  --card-foreground: hsl(0 0% 98%);
-  --popover: hsl(240 5% 12%);
-  --popover-foreground: hsl(0 0% 98%);
-  --primary: hsl(211 100% 58%);
-  --primary-foreground: hsl(0 0% 100%);
-  --secondary: hsl(240 4% 17%);
-  --secondary-foreground: hsl(0 0% 96%);
-  --muted: hsl(240 4% 18%);
-  --muted-foreground: hsl(240 3% 62%);
-  --accent: hsl(162 72% 58%);
-  --accent-foreground: hsl(200 40% 8%);
-  --destructive: hsl(3 100% 61%);
+  --background: hsl(150 24% 95%);
+  --foreground: hsl(172 40% 11%);
+  --card: hsl(150 30% 99%);
+  --card-foreground: hsl(172 40% 11%);
+  --popover: hsl(150 30% 99%);
+  --popover-foreground: hsl(172 40% 11%);
+  --primary: hsl(168 64% 26%);
+  --primary-foreground: hsl(150 40% 97%);
+  --secondary: hsl(152 22% 89%);
+  --secondary-foreground: hsl(172 40% 14%);
+  --muted: hsl(150 18% 90%);
+  --muted-foreground: hsl(170 10% 40%);
+  --accent: hsl(78 78% 62%);
+  --accent-foreground: hsl(172 40% 11%);
+  --destructive: hsl(2 72% 56%);
   --destructive-foreground: hsl(0 0% 100%);
-  --border: hsl(240 4% 20%);
-  --input: hsl(240 4% 20%);
-  --ring: hsl(211 100% 58%);
+  --border: hsl(155 16% 84%);
+  --input: hsl(155 16% 84%);
+  --ring: hsl(168 64% 30%);
   --success: hsl(152 55% 41%);
   --success-foreground: hsl(0 0% 100%);
   --warning: hsl(40 78% 48%);
@@ -44,9 +44,9 @@
 }
 
 @theme inline {
-  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', 'Manrope', sans-serif;
-  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Manrope', sans-serif;
-  --font-mono: 'SF Mono', ui-monospace, 'JetBrains Mono', monospace;
+  --font-display: 'Bricolage Grotesque', ui-sans-serif, sans-serif;
+  --font-sans: 'Manrope', ui-sans-serif, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -116,10 +116,25 @@
 }
 
 .glass {
-  background: rgba(255, 255, 255, 0.07);
-  -webkit-backdrop-filter: blur(28px) saturate(160%);
-  backdrop-filter: blur(28px) saturate(160%);
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
 }
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.ticker { animation: ticker 22s linear infinite; }
+@keyframes kenburns {
+  from { transform: scale(1.04) translate(0, 0); }
+  to { transform: scale(1.18) translate(-2%, -1%); }
+}
+.kenburns { animation: kenburns 12s ease-out forwards; }
+@keyframes live-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+.live-dot { animation: live-dot 1.2s ease-in-out infinite; }
 .tabular { font-variant-numeric: tabular-nums; }
 @keyframes breathe {
   0%, 100% { transform: scale(1); opacity: 0.55; }
@@ -137,7 +152,6 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
     font-feature-settings: "rlig" 1, "calt" 1;
-    color-scheme: dark;
     -webkit-tap-highlight-color: transparent;
   }
 }

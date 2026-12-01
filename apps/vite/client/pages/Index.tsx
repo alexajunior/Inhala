@@ -3,21 +3,19 @@ import { AlertsScreen, buildAlerts } from "../components/AlertsScreen"
 import { BottomNav, type Tab } from "../components/BottomNav"
 import { HomeScreen } from "../components/HomeScreen"
 import { LearnScreen } from "../components/LearnScreen"
-import { LocationGate } from "../components/LocationGate"
+import type { LocState } from "../components/LocationGate"
 import { LocationSheet } from "../components/LocationSheet"
 import { MapScreen } from "../components/MapScreen"
+import { NewsIntro } from "../components/NewsIntro"
 import { TrendsScreen } from "../components/TrendsScreen"
 import { getCategory } from "../lib/aqi"
 import { fetchLiveAir, getDevicePosition, ipLocate, reverseGeocode, type LiveAir, type Place, type Source } from "../lib/live"
 
-type Status = "locating" | "loading" | "ready" | "denied" | "error"
-
 export default function Index() {
+  const [phase, setPhase] = useState<"intro" | "app">("intro")
   const [tab, setTab] = useState<Tab>("home")
   const [data, setData] = useState<LiveAir | null>(null)
-  const [status, setStatus] = useState<Status>("locating")
-  const [message, setMessage] = useState("AeroHealth uses your device location to fetch live air-quality readings for exactly where you are.")
-  const [notice, setNotice] = useState<string | null>(null)
+  const [locState, setLocState] = useState<LocState>("locating")
   const [refreshing, setRefreshing] = useState(false)
   const [sheet, setSheet] = useState(false)
   const [now, setNow] = useState(Date.now())
@@ -25,54 +23,74 @@ export default function Index() {
   const [threshold, setThreshold] = useState(100)
   const req = useRef(0)
   const hasData = useRef(false)
+  const gpsOk = useRef(false)
+  const approxPending = useRef(false)
 
   const loadAt = useCallback(async (lat: number, lon: number, place: { name: string; region: string; country: string }, source: Source, accuracy?: number) => {
     const id = ++req.current
-    if (!hasData.current) setStatus("loading")
     setRefreshing(true)
     try {
       const live = await fetchLiveAir(lat, lon, place, source, accuracy)
       if (id !== req.current) return
       setData(live)
       hasData.current = true
-      setStatus("ready")
     } catch {
-      if (id !== req.current) return
-      if (!hasData.current) {
-        setStatus("error")
-        setMessage("We couldn't reach the live air-quality service. Check your connection and try again.")
-      }
+      /* keep the last good reading on screen */
     } finally {
       if (id === req.current) setRefreshing(false)
     }
   }, [])
 
-  const locateDevice = useCallback(async () => {
-    if (!hasData.current) setStatus("locating")
-    setRefreshing(true)
+  const loadApprox = useCallback(async () => {
+    if (hasData.current || approxPending.current) return
+    approxPending.current = true
     try {
-      const pos = await getDevicePosition()
-      const { latitude, longitude, accuracy } = pos.coords
-      const place = await reverseGeocode(latitude, longitude)
-      setNotice(null)
-      await loadAt(latitude, longitude, place, "gps", accuracy)
-    } catch (err) {
-      const denied = (err as GeolocationPositionError)?.code === 1
-      try {
-        const ip = await ipLocate()
-        setNotice(denied ? "Location access is off — showing your approximate area. Tap to use precise location." : "Precise location unavailable — showing your approximate area.")
-        await loadAt(ip.lat, ip.lon, ip, "ip")
-      } catch {
-        setRefreshing(false)
-        if (!hasData.current) {
-          setStatus("denied")
-          setMessage(denied ? "Location access was declined. Enable it in your browser settings, or search a place instead." : "We couldn't determine your location. Try again or search a place.")
-        }
-      }
+      const ip = await ipLocate()
+      if (!gpsOk.current) await loadAt(ip.lat, ip.lon, ip, "ip")
+    } catch {
+      /* no network fallback available */
+    } finally {
+      approxPending.current = false
     }
   }, [loadAt])
 
-  useEffect(() => { locateDevice() }, [locateDevice])
+  /** Asks the device for its position — triggers the OS / browser permission prompt when location is off. */
+  const locateDevice = useCallback(async () => {
+    if (!("geolocation" in navigator)) {
+      setLocState("unsupported")
+      loadApprox()
+      return
+    }
+    setLocState("locating")
+    setRefreshing(true)
+    loadApprox()
+    try {
+      const pos = await getDevicePosition()
+      gpsOk.current = true
+      const { latitude, longitude, accuracy } = pos.coords
+      const place = await reverseGeocode(latitude, longitude)
+      await loadAt(latitude, longitude, place, "gps", accuracy)
+      setLocState("gps")
+    } catch (err) {
+      gpsOk.current = false
+      const code = (err as GeolocationPositionError)?.code
+      setLocState(code === 1 ? "denied" : "off")
+      setRefreshing(false)
+      loadApprox()
+    }
+  }, [loadAt, loadApprox])
+
+  // Location detection starts on the dashboard, right after the intro.
+  useEffect(() => {
+    if (phase !== "app") return
+    locateDevice()
+    let status: PermissionStatus | null = null
+    navigator.permissions?.query({ name: "geolocation" as PermissionName }).then((s) => {
+      status = s
+      s.onchange = () => { if (s.state === "granted") locateDevice() }
+    }).catch(() => {})
+    return () => { if (status) status.onchange = null }
+  }, [phase, locateDevice])
 
   useEffect(() => {
     const tick = setInterval(() => setNow(Date.now()), 30000)
@@ -89,42 +107,42 @@ export default function Index() {
 
   const refresh = () => {
     if (!data) return
-    if (data.source === "search") loadAt(data.lat, data.lon, data, "search")
-    else locateDevice()
+    if (data.source === "gps") locateDevice()
+    else loadAt(data.lat, data.lon, data, data.source)
   }
-  const pickPlace = (p: Place) => { setNotice(null); loadAt(p.lat, p.lon, p, "search") }
+  const pickPlace = (p: Place) => {
+    gpsOk.current = false
+    setLocState("search")
+    loadAt(p.lat, p.lon, p, "search")
+  }
   const toggleProfile = (p: string) => setProfile((prev) => (prev.includes(p) ? prev.filter((x) => x !== p) : [...prev, p]))
 
-  const cat = getCategory(data?.aqi ?? 20)
+  const cat = getCategory(data?.aqi ?? 40)
   const alerts = data ? buildAlerts(data, threshold) : []
   const mins = data ? Math.floor((now - data.fetchedAt) / 60000) : 0
-  const updatedLabel = refreshing ? "Updating…" : mins < 1 ? "Updated just now" : `Updated ${mins} min ago`
+  const updatedLabel = refreshing ? "updating…" : mins < 1 ? "just now" : `${mins} min ago`
+
+  if (phase === "intro") return <NewsIntro onDone={() => setPhase("app")} />
 
   return (
-    <main className="relative min-h-screen bg-background" data-oid="aba168a71a" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-text-editable="false">
-      <div className="pointer-events-none fixed inset-0 overflow-hidden" data-oid="991d81eeed">
-        <div className="absolute inset-0 transition-[background] duration-1000" style={{ background: `radial-gradient(120% 60% at 50% -5%, ${cat.color}55 0%, transparent 65%)` }} data-oid="c6195dd7f5" data-oid-style-dynamic="background" />
-        <div className="absolute -bottom-40 left-1/2 size-[520px] -translate-x-1/2 rounded-full bg-primary/15 blur-3xl" data-oid="91039e5449" />
-        <div className="grain absolute inset-0 opacity-60" data-oid="59427a6679" />
+    <main className="relative min-h-screen bg-background" data-oid="453326f16e" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-text-editable="false">
+      <div className="pointer-events-none fixed inset-0 overflow-hidden" data-oid="dbb78a95a1">
+        <div className="absolute -left-32 -top-32 size-[420px] rounded-full blur-3xl transition-colors duration-700" style={{ backgroundColor: cat.color, opacity: 0.16 }} data-oid="e961390570" data-oid-style-dynamic="backgroundColor" />
+        <div className="absolute -right-40 top-1/3 size-[380px] rounded-full bg-accent/25 blur-3xl" data-oid="ff316abcb6" />
+        <div className="grain absolute inset-0" data-oid="5b4bde366e" />
       </div>
 
-      <div key={data ? tab : "gate"} className="relative mx-auto w-full max-w-[430px] animate-fade-in pb-36 pt-14" data-oid="7d04c75067" data-oid-text-editable="false" data-oid-text-source="expression:9a0f97ee7b29|expression:4919a12fa1c9|expression:b112eac4826d|expression:000b5e5e283f|expression:e7191c590c51|expression:c5e6b71a49b8|expression:e8bb1c2bdcd5">
-        {!data && status !== "ready" && (
-          <LocationGate status={status === "ready" ? "loading" : status} message={message} onAllow={locateDevice} onSearch={() => setSheet(true)} />
-        )}
-        {data && notice && tab === "home" && (
-          <button type="button" onClick={locateDevice} className="mx-4 mb-3 w-[calc(100%-2rem)] rounded-[14px] bg-white/10 px-4 py-2.5 text-left text-[13px] leading-5 text-foreground/75 ring-1 ring-white/10" data-oid="4217dd8d54">
-            {notice}
-          </button>
-        )}
-        {data && tab === "home" && (
+      <div key={tab} className="relative mx-auto w-full max-w-[430px] animate-fade-in pb-36 pt-14" data-oid="bd0b6d4297" data-oid-text-editable="false" data-oid-text-source="expression:d41a6c7e149c|expression:000b5e5e283f|expression:e7191c590c51|expression:c5e6b71a49b8|expression:e8bb1c2bdcd5">
+        {(tab === "home" || !data) && (
           <HomeScreen
             data={data}
+            locState={locState}
             profile={profile}
             updatedLabel={updatedLabel}
             refreshing={refreshing}
             unread={alerts.length}
             onOpenLocation={() => setSheet(true)}
+            onEnableLocation={locateDevice}
             onOpenAlerts={() => setTab("alerts")}
             onRefresh={refresh}
           />
