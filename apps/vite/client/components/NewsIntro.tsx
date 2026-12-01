@@ -96,12 +96,12 @@ export function NewsIntro({ onDone }: Props) {
         <div className="pointer-events-none absolute -left-24 -top-24 size-[420px] rounded-full bg-accent/40 blur-3xl" data-oid="f318a48602" />
         <div className="pointer-events-none absolute -bottom-32 -right-24 size-[380px] rounded-full bg-primary/25 blur-3xl" data-oid="63bee198c8" />
         <div className="grain pointer-events-none absolute inset-0" data-oid="6b74547f88" />
-        <div className="relative flex w-full max-w-[430px] animate-fade-in flex-col px-6 pb-14 pt-20" data-oid="3dffc781ac">
+        <div className="relative flex w-full max-w-[430px] animate-fade-in flex-col px-6 pb-14 pt-20 lg:my-8 lg:min-h-[calc(100vh-4rem)] lg:max-w-5xl lg:justify-center lg:px-16 lg:py-12" data-oid="3dffc781ac">
           <Logo size={48} />
-          <p className="mt-auto font-mono text-[11px] uppercase tracking-[0.2em] text-primary" data-oid="1470b8e5c5">Now you know the risk</p>
-          <h1 className="mt-3 font-display text-[44px] font-extrabold leading-[1.02] tracking-tight" data-oid="a1bdb0a325">In times like these, every breath matters.</h1>
-          <p className="mt-4 text-base leading-7 text-foreground/75" data-oid="db3a2d0978">Inhala reads the air around you live and tells you exactly how to protect yourself and the people you care about.</p>
-          <ul className="mt-6 flex flex-col gap-2" data-oid="05541b6f19">
+          <p className="mt-auto font-mono text-[11px] uppercase tracking-[0.2em] text-primary lg:mt-8" data-oid="1470b8e5c5">Now you know the risk</p>
+          <h1 className="mt-3 font-display text-[44px] font-extrabold leading-[1.02] tracking-tight lg:max-w-4xl lg:text-7xl" data-oid="a1bdb0a325">In times like these, every breath matters.</h1>
+          <p className="mt-4 text-base leading-7 text-foreground/75 lg:max-w-2xl lg:text-lg" data-oid="db3a2d0978">Inhala reads the air around you live and tells you exactly how to protect yourself and the people you care about.</p>
+          <ul className="mt-6 flex flex-col gap-2 lg:grid lg:grid-cols-2" data-oid="05541b6f19">
             <li className="flex items-center gap-3 rounded-2xl bg-card/80 p-3 text-sm font-semibold ring-1 ring-border" data-oid="4f6ffe3694">
               <span className="flex size-8 items-center justify-center rounded-xl bg-accent text-accent-foreground" data-oid="68f43eec49"><Wind className="size-4" data-oid="0b765556aa" /></span>
               Live AQI for your exact location
@@ -122,7 +122,7 @@ export function NewsIntro({ onDone }: Props) {
   const s = SLIDES[index]
   return (
     <div className="fixed inset-0 z-[60] flex justify-center overflow-hidden bg-[#0B1A17] text-white" data-oid="c951ed342d" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
-      <div className="relative h-full w-full max-w-[430px] overflow-hidden" data-oid="26cc402fee">
+      <div className="relative h-full w-full max-w-[430px] overflow-hidden lg:my-8 lg:h-[calc(100vh-4rem)] lg:max-w-6xl lg:rounded-[32px]" data-oid="26cc402fee">
         <img
           key={s.img}
           src={assetPath(s.img)}
@@ -132,14 +132,14 @@ export function NewsIntro({ onDone }: Props) {
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/70 via-black/10 to-black/95" data-oid="86f4fcd7f3" />
 
-        <div className="absolute inset-x-4 top-14 flex gap-1.5" data-oid="040c545dfe">
+        <div className="absolute inset-x-4 top-14 flex gap-1.5 lg:inset-x-14 lg:top-8" data-oid="040c545dfe">
           {SLIDES.map((_, i) => (
             <div key={i} data-index={i} className="h-1 flex-1 overflow-hidden rounded-full bg-white/25" data-oid="abfafb366b" data-oid-shared="true" data-oid-instance-targetable="true">
               <div className="h-full bg-white" style={{ width: `${i < index ? 100 : i === index ? progress * 100 : 0}%` }} data-oid="2f06711c4e" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-style-dynamic="width" />
             </div>
           ))}
         </div>
-        <div className="absolute inset-x-4 top-[76px] flex items-center gap-2" data-oid="cd23fd7b5e">
+        <div className="absolute inset-x-4 top-[76px] flex items-center gap-2 lg:inset-x-14 lg:top-16" data-oid="cd23fd7b5e">
           <LogoMark size={28} />
           <span className="text-sm font-bold" data-oid="862d4cd488">The effects of air pollution</span>
         </div>
@@ -155,10 +155,10 @@ export function NewsIntro({ onDone }: Props) {
           </button>
         </div>
 
-        <div key={index} className="pointer-events-none absolute inset-x-6 bottom-16 animate-fade-in" data-oid="5d31c1b7ab">
+        <div key={index} className="pointer-events-none absolute inset-x-6 bottom-16 animate-fade-in lg:inset-x-14 lg:bottom-14 lg:max-w-2xl" data-oid="5d31c1b7ab">
           <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-accent" data-oid="31d2e13d78">{s.tag}</p>
-          <h1 className="mt-2 font-display text-[64px] font-extrabold leading-[0.95] tracking-tight" data-oid="c5b8a36500">{s.stat}</h1>
-          <p className="mt-4 max-w-[340px] text-lg leading-7 text-white/90" data-oid="810ded45b3">{s.text}</p>
+          <h1 className="mt-2 font-display text-[64px] font-extrabold leading-[0.95] tracking-tight lg:text-8xl" data-oid="c5b8a36500">{s.stat}</h1>
+          <p className="mt-4 max-w-[340px] text-lg leading-7 text-white/90 lg:max-w-xl" data-oid="810ded45b3">{s.text}</p>
         </div>
       </div>
     </div>

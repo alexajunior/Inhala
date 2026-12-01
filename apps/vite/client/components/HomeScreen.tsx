@@ -28,7 +28,7 @@ const ICONS: Record<Recommendation["icon"], typeof Bike> = {
 
 export function HomeScreen({ data, locState, frameBlocked, profile, updatedLabel, refreshing, unread, onOpenLocation, onEnableLocation, onOpenAlerts, onReplayIntro, onRefresh }: Props) {
   return (
-    <div className="flex flex-col gap-4 px-5" data-oid="50064c054c" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-text-editable="false">
+    <div className="flex flex-col gap-4 px-5 lg:gap-6 lg:px-0" data-oid="50064c054c" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-text-editable="false">
       <header className="flex items-center justify-between" data-oid="65f500fa3e">
         <button type="button" onClick={onOpenLocation} className="flex max-w-[70%] items-center gap-2 rounded-full bg-card/80 py-2 pl-3 pr-4 shadow-sm ring-1 ring-border backdrop-blur active:scale-95" data-oid="3c883cd64f">
           <MapPin className="size-4 shrink-0 text-primary" data-oid="8685dba18f" />
@@ -76,8 +76,8 @@ function Dashboard({ data, profile, updatedLabel, refreshing, onRefresh }: { dat
   const best = data.hourly.reduce((b, v, i) => (v < data.hourly[b] ? i : b), 0)
 
   return (
-    <>
-      <section className="relative overflow-hidden rounded-[32px] bg-card p-5 shadow-[0_24px_60px_-30px_rgba(10,60,50,0.45)] ring-1 ring-border" data-oid="a085c8b9f4">
+    <div className="grid gap-5 lg:grid-cols-12">
+      <section className="relative overflow-hidden rounded-[32px] bg-card p-5 shadow-[0_24px_60px_-30px_rgba(10,60,50,0.45)] ring-1 ring-border lg:col-span-5" data-oid="a085c8b9f4">
         <div className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full blur-3xl" style={{ backgroundColor: cat.color, opacity: 0.22 }} data-oid="24e58b988c" data-oid-style-dynamic="backgroundColor" />
         <div className="relative flex items-center justify-between" data-oid="b5f61cfc8d">
           <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground" data-oid="b92caf7ff6">
@@ -125,7 +125,7 @@ function Dashboard({ data, profile, updatedLabel, refreshing, onRefresh }: { dat
         </div>
       </section>
 
-      <section data-oid="4b5986b48a">
+      <section className="lg:col-span-7" data-oid="4b5986b48a">
         <div className="flex items-baseline justify-between" data-oid="7d9be07866">
           <h2 className="font-display text-xl font-bold" data-oid="6b93cad41c">Pollutants</h2>
           <p className="font-mono text-[11px] text-muted-foreground" data-oid="aa2c342684">vs WHO limit</p>
@@ -155,7 +155,7 @@ function Dashboard({ data, profile, updatedLabel, refreshing, onRefresh }: { dat
         </div>
       </section>
 
-      <section className="rounded-[28px] bg-card p-5 ring-1 ring-border" data-oid="036fd43662">
+      <section className="rounded-[28px] bg-card p-5 ring-1 ring-border lg:col-span-7" data-oid="036fd43662">
         <div className="flex items-center justify-between" data-oid="2004ba7ade">
           <h2 className="font-display text-xl font-bold" data-oid="e3a8f1816d">Next 12 hours</h2>
           <p className="flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 font-mono text-[11px] font-bold text-primary" data-oid="27a10cabd6" data-oid-text-editable="false">
@@ -176,9 +176,11 @@ function Dashboard({ data, profile, updatedLabel, refreshing, onRefresh }: { dat
         </ol>
       </section>
 
-      <BreathBudget data={data} />
+      <div className="lg:col-span-5">
+        <BreathBudget data={data} />
+      </div>
 
-      <section className="relative overflow-hidden rounded-[28px] bg-card p-5 text-foreground ring-1 ring-border shadow-[0_24px_60px_-34px_rgba(10,60,50,0.35)]" data-oid="80adefde4c" data-oid-text-editable="false" data-oid-text-source="element:div|element:h2|element:p|element:p|expression:6735b3f6d7e9|expression:3acfdf4e241b">
+      <section className="relative overflow-hidden rounded-[28px] bg-card p-5 text-foreground ring-1 ring-border shadow-[0_24px_60px_-34px_rgba(10,60,50,0.35)] lg:col-span-12" data-oid="80adefde4c" data-oid-text-editable="false" data-oid-text-source="element:div|element:h2|element:p|element:p|expression:6735b3f6d7e9|expression:3acfdf4e241b">
         <div className="pointer-events-none absolute -bottom-16 -left-10 size-48 rounded-full bg-accent/25 blur-3xl" data-oid="2049146b1b" />
         <h2 className="relative flex items-center gap-2 font-display text-xl font-bold" data-oid="15fd5f6f94">
           <HeartPulse className="size-5 text-primary" data-oid="1c49c70565" />
@@ -190,7 +192,7 @@ function Dashboard({ data, profile, updatedLabel, refreshing, onRefresh }: { dat
         {change.length > 0 && (
           <div className="relative mt-4" data-oid="cb2c0b2309">
             <h3 className="font-mono text-[10px] uppercase tracking-[0.18em] text-primary" data-oid="65fe06dc4f">Do this instead</h3>
-            <ol className="mt-2 flex flex-col gap-2" data-oid="f4fc857057">
+            <ol className="mt-2 flex flex-col gap-2 lg:grid lg:grid-cols-2" data-oid="f4fc857057">
               {change.map((r, index) => {
                 const Icon = ICONS[r.icon]
                 return (
@@ -227,6 +229,6 @@ function Dashboard({ data, profile, updatedLabel, refreshing, onRefresh }: { dat
         )}
       </section>
 
-    </>
+    </div>
   )
 }

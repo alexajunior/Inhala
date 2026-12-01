@@ -6,7 +6,7 @@ type Props = { tab: Tab; onChange: (t: Tab) => void }
 
 export function BottomNav({ tab, onChange }: Props) {
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-[430px] px-4 pb-[30px]" data-oid="0773904d15" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
+    <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-[430px] px-4 pb-[30px] lg:bottom-auto lg:top-5 lg:max-w-[600px] lg:px-0 lg:pb-0" data-oid="0773904d15" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
       <div className="flex items-center justify-between rounded-[28px] bg-foreground/95 p-1.5 shadow-[0_20px_40px_-16px_rgba(5,40,35,0.6)] backdrop-blur" data-oid="2fdf374b51">
         <button type="button" onClick={() => onChange("home")} aria-current={tab === "home" ? "page" : undefined} className="flex h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-[22px] text-background/60 aria-[current=page]:bg-accent aria-[current=page]:text-foreground" data-oid="9a01aa78bc">
           <Home className="size-5" data-oid="ccef416b26" />
