@@ -172,30 +172,30 @@ function Dashboard({ data, profile, updatedLabel, refreshing, onRefresh }: { dat
 
       <BreathBudget data={data} />
 
-      <section className="relative overflow-hidden rounded-[28px] bg-primary p-5 text-primary-foreground" data-oid="80adefde4c" data-oid-text-editable="false" data-oid-text-source="element:div|element:h2|element:p|element:p|expression:7a0d87e9a6e2|expression:1b2c1ba483c7">
-        <div className="pointer-events-none absolute -bottom-16 -left-10 size-48 rounded-full bg-accent/30 blur-3xl" data-oid="2049146b1b" />
+      <section className="relative overflow-hidden rounded-[28px] bg-card p-5 text-foreground ring-1 ring-border shadow-[0_24px_60px_-34px_rgba(10,60,50,0.35)]" data-oid="80adefde4c" data-oid-text-editable="false" data-oid-text-source="element:div|element:h2|element:p|element:p|expression:6735b3f6d7e9|expression:3acfdf4e241b">
+        <div className="pointer-events-none absolute -bottom-16 -left-10 size-48 rounded-full bg-accent/25 blur-3xl" data-oid="2049146b1b" />
         <h2 className="relative flex items-center gap-2 font-display text-xl font-bold" data-oid="15fd5f6f94">
-          <HeartPulse className="size-5 text-accent" data-oid="1c49c70565" />
+          <HeartPulse className="size-5 text-primary" data-oid="1c49c70565" />
           Health coach
         </h2>
-        <p className="relative mt-1 text-xs text-primary-foreground/70" data-oid="4ae575fe84" data-oid-text-editable="false" data-oid-text-source="text|expression:1118e25da7db|text|expression:093b6c76cd49|text">Tailored to {profile.length ? profile.join(", ").toLowerCase() : "you"} · {data.aqi} AQI now</p>
+        <p className="relative mt-1 text-xs text-muted-foreground" data-oid="4ae575fe84" data-oid-text-editable="false" data-oid-text-source="text|expression:1118e25da7db|text|expression:093b6c76cd49|text">Tailored to {profile.length ? profile.join(", ").toLowerCase() : "you"} · {data.aqi} AQI now</p>
         <p className="relative mt-3 font-display text-lg font-bold leading-snug" data-oid="f28674e960">{change.length === 0 ? "You're all set. Keep your routine going today." : `${change.length} ${change.length === 1 ? "change" : "changes"} will protect you today.`}</p>
 
         {change.length > 0 && (
           <div className="relative mt-4" data-oid="cb2c0b2309">
-            <h3 className="font-mono text-[10px] uppercase tracking-[0.18em] text-accent" data-oid="65fe06dc4f">Do this instead</h3>
+            <h3 className="font-mono text-[10px] uppercase tracking-[0.18em] text-primary" data-oid="65fe06dc4f">Do this instead</h3>
             <ol className="mt-2 flex flex-col gap-2" data-oid="f4fc857057">
               {change.map((r, index) => {
                 const Icon = ICONS[r.icon]
                 return (
-                  <li key={r.id} data-index={index} className="flex items-start gap-3 rounded-2xl bg-white/12 p-3" data-oid="3b53fe2036" data-oid-shared="true" data-oid-instance-targetable="true">
+                  <li key={r.id} data-index={index} className="flex items-start gap-3 rounded-2xl bg-secondary p-3" data-oid="3b53fe2036" data-oid-shared="true" data-oid-instance-targetable="true">
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground" data-oid="f3a6852e17" data-oid-shared="true" data-oid-instance-targetable="true">
                       <Icon className="size-4" />
                     </span>
                     <div className="min-w-0 flex-1" data-oid="f82fccd782" data-oid-shared="true" data-oid-instance-targetable="true">
                       <h4 className="text-sm font-semibold" data-oid="983fa579b7" data-oid-shared="true" data-oid-instance-targetable="true">{r.title}</h4>
-                      <p className="mt-0.5 flex items-start gap-1 text-[13px] leading-5 text-primary-foreground/90" data-oid="89ae320261" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false">
-                        <ArrowRight className="mt-0.5 size-3.5 shrink-0 text-accent" data-oid="e3c529a187" data-oid-shared="true" data-oid-instance-targetable="true" />
+                      <p className="mt-0.5 flex items-start gap-1 text-[13px] leading-5 text-foreground/85" data-oid="89ae320261" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false">
+                        <ArrowRight className="mt-0.5 size-3.5 shrink-0 text-primary" data-oid="e3c529a187" data-oid-shared="true" data-oid-instance-targetable="true" />
                         {r.detail}
                       </p>
                     </div>
@@ -208,12 +208,12 @@ function Dashboard({ data, profile, updatedLabel, refreshing, onRefresh }: { dat
 
         {keep.length > 0 && (
           <div className="relative mt-4" data-oid="f8ef9ff326">
-            <h3 className="font-mono text-[10px] uppercase tracking-[0.18em] text-primary-foreground/60" data-oid="b7fcdb6ad9">Good to continue</h3>
-            <ul className="mt-2 flex flex-col divide-y divide-white/10 rounded-2xl bg-white/8" data-oid="efbfff798d">
+            <h3 className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground" data-oid="b7fcdb6ad9">Good to continue</h3>
+            <ul className="mt-2 flex flex-col divide-y divide-border rounded-2xl bg-muted/60" data-oid="efbfff798d">
               {keep.map((r, index) => (
                 <li key={r.id} data-index={index} className="flex items-start gap-3 px-3 py-2.5" data-oid="bc9297772f" data-oid-shared="true" data-oid-instance-targetable="true">
-                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-accent" data-oid="c4208b6754" data-oid-shared="true" data-oid-instance-targetable="true" />
-                  <p className="text-[13px] leading-5" data-oid="bc19b767ba" data-oid-shared="true" data-oid-instance-targetable="true"><span className="font-semibold" data-oid="4506f48421" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="expression:9f0545ad260f|text">{r.title}:</span> <span className="text-primary-foreground/75" data-oid="bf7bb9d11e" data-oid-shared="true" data-oid-instance-targetable="true">{r.detail}</span></p>
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" data-oid="c4208b6754" data-oid-shared="true" data-oid-instance-targetable="true" />
+                  <p className="text-[13px] leading-5" data-oid="bc19b767ba" data-oid-shared="true" data-oid-instance-targetable="true"><span className="font-semibold" data-oid="4506f48421" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="expression:9f0545ad260f|text">{r.title}:</span> <span className="text-muted-foreground" data-oid="bf7bb9d11e" data-oid-shared="true" data-oid-instance-targetable="true">{r.detail}</span></p>
                 </li>
               ))}
             </ul>
