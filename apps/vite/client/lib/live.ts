@@ -21,7 +21,12 @@ const WX = "https://api.open-meteo.com/v1/forecast"
 export function getDevicePosition(): Promise<GeolocationPosition> {
   return new Promise((resolve, reject) => {
     if (!("geolocation" in navigator)) return reject(new Error("unsupported"))
-    navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 12000, maximumAge: 120000 })
+    navigator.geolocation.getCurrentPosition(resolve, (err) => {
+      // Permission refused — nothing more to try.
+      if (err.code === 1) return reject(err)
+      // GPS off / slow: retry with network-based (Wi-Fi / cell) location.
+      navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: false, timeout: 20000, maximumAge: 600000 })
+    }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 })
   })
 }
 

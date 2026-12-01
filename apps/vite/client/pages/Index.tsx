@@ -27,6 +27,13 @@ export default function Index() {
   const approxPending = useRef(false)
   const permState = useRef<PermissionState | null>(null)
   const lastDenied = useRef(false)
+  const embedded = typeof window !== "undefined" && window.self !== window.top
+  const [frameBlocked, setFrameBlocked] = useState(() => {
+    if (!embedded) return false
+    const doc = document as Document & { featurePolicy?: { allowsFeature: (f: string) => boolean }; permissionsPolicy?: { allowsFeature: (f: string) => boolean } }
+    const policy = doc.permissionsPolicy ?? doc.featurePolicy
+    return policy ? !policy.allowsFeature("geolocation") : false
+  })
 
   const loadAt = useCallback(async (lat: number, lon: number, place: { name: string; region: string; country: string }, source: Source, accuracy?: number) => {
     const id = ++req.current
@@ -77,6 +84,7 @@ export default function Index() {
       gpsOk.current = false
       const code = (err as GeolocationPositionError)?.code
       lastDenied.current = code === 1
+      if (code === 1 && embedded) setFrameBlocked(true)
       setLocState(code === 1 ? "denied" : "off")
       setRefreshing(false)
       loadApprox()
@@ -112,11 +120,6 @@ export default function Index() {
   // "Turn on location" — asks the device directly. If the browser blocks the prompt inside an
   // embedded preview, open the app in its own tab where the device permission dialog can appear.
   const enableLocation = () => {
-    const embedded = window.self !== window.top
-    if (embedded && (lastDenied.current || permState.current === "denied")) {
-      window.open(window.location.href, "_blank", "noopener")
-      return
-    }
     locateDevice()
   }
 
@@ -147,11 +150,12 @@ export default function Index() {
         <div className="grain absolute inset-0" data-oid="5b4bde366e" />
       </div>
 
-      <div key={tab} className="relative mx-auto w-full max-w-[430px] animate-fade-in pb-36 pt-14" data-oid="bd0b6d4297" data-oid-text-editable="false" data-oid-text-source="expression:0a4600a464ed|expression:000b5e5e283f|expression:e7191c590c51|expression:c5e6b71a49b8|expression:e8bb1c2bdcd5">
+      <div key={tab} className="relative mx-auto w-full max-w-[430px] animate-fade-in pb-36 pt-14" data-oid="bd0b6d4297" data-oid-text-editable="false" data-oid-text-source="expression:685b607351d3|expression:000b5e5e283f|expression:e7191c590c51|expression:c5e6b71a49b8|expression:e8bb1c2bdcd5">
         {(tab === "home" || !data) && (
           <HomeScreen
             data={data}
             locState={locState}
+            frameBlocked={frameBlocked}
             profile={profile}
             updatedLabel={updatedLabel}
             refreshing={refreshing}

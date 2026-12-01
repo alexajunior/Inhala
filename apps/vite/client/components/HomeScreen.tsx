@@ -16,6 +16,7 @@ type Props = {
   unread: number
   onOpenLocation: () => void
   onEnableLocation: () => void
+  frameBlocked?: boolean
   onOpenAlerts: () => void
   onRefresh: () => void
 }
@@ -24,7 +25,7 @@ const ICONS: Record<Recommendation["icon"], typeof Bike> = {
   run: Bike, window: AppWindow, mask: Shield, purifier: Fan, heart: HeartPulse, child: Baby,
 }
 
-export function HomeScreen({ data, locState, profile, updatedLabel, refreshing, unread, onOpenLocation, onEnableLocation, onOpenAlerts, onRefresh }: Props) {
+export function HomeScreen({ data, locState, frameBlocked, profile, updatedLabel, refreshing, unread, onOpenLocation, onEnableLocation, onOpenAlerts, onRefresh }: Props) {
   return (
     <div className="flex flex-col gap-4 px-5" data-oid="50064c054c" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-text-editable="false">
       <header className="flex items-center justify-between" data-oid="65f500fa3e">
@@ -39,7 +40,7 @@ export function HomeScreen({ data, locState, profile, updatedLabel, refreshing, 
         </button>
       </header>
 
-      <LocationGate state={locState} accuracy={data?.accuracy} onEnable={onEnableLocation} onSearch={onOpenLocation} />
+      <LocationGate state={locState} frameBlocked={frameBlocked} accuracy={data?.accuracy} onEnable={onEnableLocation} onSearch={onOpenLocation} />
 
       {!data ? <Skeleton /> : <Dashboard data={data} profile={profile} updatedLabel={updatedLabel} refreshing={refreshing} onRefresh={onRefresh} />}
     </div>

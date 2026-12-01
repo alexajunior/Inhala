@@ -6,11 +6,12 @@ type Props = {
   state: LocState
   accuracy?: number
   onEnable: () => void
+  frameBlocked?: boolean
   onSearch: () => void
 }
 
 /** Location status card shown on the dashboard. */
-export function LocationGate({ state, accuracy, onEnable, onSearch }: Props) {
+export function LocationGate({ state, accuracy, onEnable, onSearch, frameBlocked }: Props) {
   if (state === "gps") {
     return (
       <div className="flex items-center gap-2 rounded-full bg-secondary px-3 py-2 text-xs font-semibold text-primary" data-oid="fe642f1ffc" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
@@ -31,6 +32,33 @@ export function LocationGate({ state, accuracy, onEnable, onSearch }: Props) {
         <div data-oid="f9a153baba">
           <h2 className="font-display text-base font-bold" data-oid="22058fbf79">Finding your location…</h2>
           <p className="text-xs leading-5 text-muted-foreground" data-oid="2e2abadbd9">Tap “Allow” when your device asks, so we can read the air exactly where you are.</p>
+        </div>
+      </div>
+    )
+  }
+
+  // Embedded previews (like the editor) can block the device prompt entirely — open the app on its own.
+  if (frameBlocked && state !== "gps" && state !== "locating") {
+    return (
+      <div className="relative overflow-hidden rounded-[24px] bg-foreground p-4 text-background" data-oid="e41c8bf913" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
+        <div className="pointer-events-none absolute -right-10 -top-12 size-40 rounded-full bg-accent/30 blur-2xl" data-oid="e3bb6ac7b9" />
+        <div className="relative flex items-start gap-3" data-oid="5d8120ee4f">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-accent text-accent-foreground" data-oid="abd98108b2">
+            <LocateFixed className="size-5" data-oid="5d10526a7f" />
+          </span>
+          <div className="min-w-0" data-oid="8f3714367d">
+            <h2 className="font-display text-base font-bold" data-oid="96f2e8a7bf">Allow your location</h2>
+            <p className="mt-0.5 text-xs leading-5 text-background/70" data-oid="b48c580d05">This preview window can't ask your device for location. Open AeroHealth in its own tab and tap Allow when your phone asks.</p>
+          </div>
+        </div>
+        <div className="relative mt-3 flex gap-2" data-oid="bddab050c8">
+          <a href={window.location.href} target="_blank" rel="noopener noreferrer" className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-accent py-2.5 text-sm font-bold text-accent-foreground active:scale-95" data-oid="c49b5b65d6">
+            <Navigation className="size-4 fill-current" data-oid="7c9ab8841b" />
+            Open & allow location
+          </a>
+          <button type="button" onClick={onEnable} className="flex items-center justify-center rounded-full bg-background/15 px-4 py-2.5 text-sm font-semibold active:scale-95" data-oid="5719b1d103">
+            Try here
+          </button>
         </div>
       </div>
     )
