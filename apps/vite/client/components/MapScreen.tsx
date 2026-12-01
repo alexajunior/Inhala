@@ -249,7 +249,7 @@ export function MapScreen({ data, onOpenLocation }: Props) {
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerCancel={onUp}
-        className="relative h-[560px] w-full cursor-grab touch-none select-none overflow-hidden rounded-[32px] bg-[#0E1416] shadow-[0_30px_60px_-30px_rgba(5,40,35,0.8)] ring-1 ring-border active:cursor-grabbing" data-oid="c209abe7a8" data-oid-text-editable="false" data-oid-text-source="expression:110ee7273e90|element:canvas|expression:e71d569e7400|element:canvas|expression:7b9d721c29d4|element:div|element:div|element:div|element:div|element:div|expression:4fbb87c9088c|element:p"
+        className="relative h-[560px] w-full cursor-grab touch-none select-none overflow-hidden rounded-[32px] bg-[#0E1416] shadow-[0_30px_60px_-30px_rgba(5,40,35,0.8)] ring-1 ring-border active:cursor-grabbing" data-oid="c209abe7a8" data-oid-text-editable="false" data-oid-text-source="expression:de73c09516f8|element:canvas|expression:f4011e92a099|element:canvas|expression:906da14014d7|element:div|element:div|element:div|element:div|element:div|expression:f09c0030a715|element:p"
       >
         {tiles.map((t, index) => (
           <img
@@ -313,7 +313,7 @@ export function MapScreen({ data, onOpenLocation }: Props) {
             Wind
           </button>
         </div>
-        <div className="absolute left-3 top-16 flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-semibold text-white/85 backdrop-blur-md" data-oid="370718946f" data-oid-text-editable="false" data-oid-text-source="expression:ec26d604e63e|expression:4ea80e31abca">
+        <div className="absolute left-3 top-16 flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-semibold text-white/85 backdrop-blur-md" data-oid="370718946f" data-oid-text-editable="false" data-oid-text-source="expression:ed4612d947e2|expression:4ea80e31abca">
           {loading ? <Loader2 className="size-3 animate-spin" data-oid="af8474ce65" /> : <span className="live-dot size-1.5 rounded-full bg-[#E0453F]" data-oid="998d95b366" />}
           {loading ? "Sampling live air…" : `${grid.length} live points · ${lo}–${hi} AQI`}
         </div>

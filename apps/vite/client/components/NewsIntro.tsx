@@ -114,7 +114,7 @@ export function NewsIntro({ onDone }: Props) {
         className="pointer-events-none absolute inset-0 size-full scale-125 object-cover opacity-40 blur-2xl"
         onError={(event) => { event.currentTarget.hidden = true }} data-oid="ffc5726c6c"
       />
-      <div className="relative flex h-full w-full max-w-[430px] flex-col px-4 pb-10 pt-16" data-oid="0e8bcd4a73" data-oid-text-editable="false" data-oid-text-source="element:div|element:div|expression:3590b43ebb2e">
+      <div className="relative flex h-full w-full max-w-[430px] flex-col px-4 pb-10 pt-16" data-oid="0e8bcd4a73" data-oid-text-editable="false" data-oid-text-source="element:div|element:div|expression:17b109cfe3b4">
         <div className="flex items-center justify-between" data-oid="68baed88df">
           <div className="flex items-center gap-2" data-oid="9970e24732">
             <span className="flex items-center gap-1.5 rounded-md bg-[#B80000] px-2 py-1" data-oid="148ed5d3b0">
@@ -157,7 +157,7 @@ export function NewsIntro({ onDone }: Props) {
             <span className="flex items-center bg-[#B80000] px-2.5 font-mono text-[10px] font-bold tracking-[0.12em]" data-oid="a896420a63">{phase === "playing" ? "NOW SPEAKING" : "WATCH"}</span>
             <div className="min-w-0 flex-1 bg-white px-3 py-2 text-foreground" data-oid="20d9f0a137">
               <h1 className="line-clamp-2 font-display text-[15px] font-extrabold leading-tight" data-oid="6b48f4adab">{meta.title}</h1>
-              <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground" data-oid="45c1b69035" data-oid-text-editable="false" data-oid-text-source="expression:b8d32e09b415|expression:ab61749aca1d|text">
+              <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground" data-oid="45c1b69035" data-oid-text-editable="false" data-oid-text-source="expression:7a5573ed3ac0|expression:ab61749aca1d|text">
                 {phase === "playing" && (
                   <span className="flex h-3 items-end gap-[2px]" data-oid="39a09eb153">
                     <span className="live-dot h-3 w-[3px] rounded-full bg-[#B80000]" data-oid="931c38b91b" />
