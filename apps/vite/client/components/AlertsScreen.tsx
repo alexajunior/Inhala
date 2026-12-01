@@ -102,8 +102,8 @@ export function AlertsScreen({ city, alerts, profile, onToggleProfile, threshold
     localStorage.setItem("aero-briefing-day", today)
     notify("Morning air briefing", `${city.name}: AQI ${city.aqi}, ${getCategory(city.aqi).label}. ${getCategory(city.aqi).advice}`, "aero-briefing")
   }, [briefing, city.aqi, city.name])
-  const [sensor, setSensor] = useState(true)
-  const [purifier, setPurifier] = useState(true)
+  const [sensor, setSensor] = useState(false)
+  const [purifier, setPurifier] = useState(false)
   const [wearable, setWearable] = useState(false)
   const [addOpen, setAddOpen] = useState(false)
   const [added, setAdded] = useState<AddedDevice[]>(() => {
