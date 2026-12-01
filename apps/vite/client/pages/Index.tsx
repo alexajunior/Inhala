@@ -50,10 +50,17 @@ export default function Index() {
     }
   }, [])
 
-  const loadApprox = useCallback(async () => {
-    if (hasData.current || approxPending.current) return
+  const loadApprox = useCallback(async (force = false) => {
+    if ((hasData.current && !force) || approxPending.current) return
     approxPending.current = true
     try {
+      // Prefer the last real GPS fix from this device; otherwise estimate from the network.
+      const saved = localStorage.getItem("aero-last-device")
+      if (force && saved) {
+        const p = JSON.parse(saved)
+        if (!gpsOk.current) await loadAt(p.lat, p.lon, p, "gps", p.accuracy)
+        return
+      }
       const ip = await ipLocate()
       if (!gpsOk.current) await loadAt(ip.lat, ip.lon, ip, "ip")
     } catch {
@@ -67,7 +74,7 @@ export default function Index() {
   const locateDevice = useCallback(async () => {
     if (!("geolocation" in navigator)) {
       setLocState("unsupported")
-      loadApprox()
+      loadApprox(true)
       return
     }
     setLocState("locating")
@@ -78,6 +85,7 @@ export default function Index() {
       gpsOk.current = true
       const { latitude, longitude, accuracy } = pos.coords
       const place = await reverseGeocode(latitude, longitude)
+      try { localStorage.setItem("aero-last-device", JSON.stringify({ lat: latitude, lon: longitude, accuracy, ...place })) } catch { /* ignore */ }
       await loadAt(latitude, longitude, place, "gps", accuracy)
       setLocState("gps")
     } catch (err) {
@@ -87,7 +95,8 @@ export default function Index() {
       if (code === 1 && embedded) setFrameBlocked(true)
       setLocState(code === 1 ? "denied" : "off")
       setRefreshing(false)
-      loadApprox()
+      // Always return to the user's own area (never stay on a searched place).
+      loadApprox(true)
     }
   }, [loadAt, loadApprox])
 
