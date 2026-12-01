@@ -76,7 +76,7 @@ function Dashboard({ data, profile, updatedLabel, refreshing, onRefresh }: { dat
   const best = data.hourly.reduce((b, v, i) => (v < data.hourly[b] ? i : b), 0)
 
   return (
-    <div className="grid gap-5 lg:grid-cols-12">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
       <section className="relative overflow-hidden rounded-[32px] bg-card p-5 shadow-[0_24px_60px_-30px_rgba(10,60,50,0.45)] ring-1 ring-border lg:col-span-5" data-oid="a085c8b9f4">
         <div className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full blur-3xl" style={{ backgroundColor: cat.color, opacity: 0.22 }} data-oid="24e58b988c" data-oid-style-dynamic="backgroundColor" />
         <div className="relative flex items-center justify-between" data-oid="b5f61cfc8d">
