@@ -2,7 +2,6 @@ import { useEffect, useState } from "react"
 import { assetPath } from "../lib/assetPath"
 
 const FACTS = [
-  { img: "mercury-stock/adobe-stock-379386763-7ba14eb927ee.jpg", alt: "Woman breathing fresh air in a green park", text: "99% of people breathe air above WHO safe limits." },
   { img: "mercury-stock/adobe-stock-1880170520-689e6caf5a6c.jpg", alt: "Factory smokestacks releasing smoke", text: "Air pollution causes about 7 million early deaths every year." },
   { img: "mercury-stock/adobe-stock-2219218801-52275999dee3.jpg", alt: "Pot cooking over an open fire", text: "2.3 billion people still cook with polluting fuels like wood and charcoal." },
   { img: "mercury-stock/adobe-stock-412937451-918b57a56204.jpg", alt: "Man running in a green park", text: "Cleaner air means fewer strokes, heart attacks and asthma attacks." },

@@ -10,13 +10,6 @@ const BRAND_SECONDS = 5
 
 const SLIDES = [
   {
-    img: "mercury-stock/adobe-stock-546198196-7bf326059b7b.jpg",
-    alt: "Thick haze over a city skyline",
-    tag: "The air we breathe",
-    stat: "99%",
-    text: "of people on Earth breathe air that fails the World Health Organization's safe limits.",
-  },
-  {
     img: "mercury-stock/adobe-stock-246647530-735c5cac5f62.jpg",
     alt: "Exhaust smoke from a vehicle on a city road",
     tag: "A silent killer",
