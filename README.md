@@ -12,4 +12,4 @@ Use the app to:
   pollution exposure, and set AQI or spike alerts.
 - Learn about common pollutants and what AQI levels mean.
 
-Try it at inhala.onbraveon.tech
+Try it at https://inhala.onbraveon.tech
